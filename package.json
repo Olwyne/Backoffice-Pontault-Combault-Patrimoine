@@ -58,6 +58,15 @@
     "not dead"
   ],
   "overrides": {
-    "@grpc/grpc-js": "^1.13.7"
+    "@grpc/grpc-js": "^1.13.7",
+    "cross-spawn": "^7.0.6",
+    "serialize-javascript": "^7.1.4",
+    "postcss": "^8.5.34",
+    "webpack-dev-server": "^6.1.0",
+    "uuid": "^11.1.1",
+    "workbox-webpack-plugin": "^7.4.1",
+    "workbox-build": {
+      "glob": "^14.0.6"
+    }
   }
 }

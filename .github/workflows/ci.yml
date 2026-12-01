@@ -53,7 +53,7 @@ jobs:
           node-version: 22
       - name: Audit dépendances de prod (bloquant à partir de high)
         run: npm audit --omit=dev --audit-level=high
-      - name: Audit complet, outillage de build inclus (informatif)
-        run: npm audit || true
+      - name: Audit complet, outillage de build inclus (bloquant à partir de high)
+        run: npm audit --audit-level=high
       - name: Signatures des paquets
         run: npm ci --ignore-scripts && npm audit signatures

@@ -65,15 +65,18 @@ sur chaque pull request et chaque lundi (pour l'audit) :
 | lint | `npm run lint -- --no-fix` | oui (erreurs ; les avertissements de style restent affichés) |
 | build | `npm run build`, `dist/` gardé 14 jours en artefact | oui |
 | audit | `npm audit --omit=dev --audit-level=high` | oui |
-| | `npm audit` complet (outillage de build inclus) | non, informatif |
+| | `npm audit --audit-level=high` (outillage de build inclus) | oui |
 | | `npm audit signatures` | oui |
 
 Pas de tests unitaires pour l'instant : le build sert de test de fumée.
 Dependabot (`.github/dependabot.yml`) propose les mises à jour npm chaque semaine.
 
-`package.json` force `@grpc/grpc-js` en version corrigée (`overrides`) :
-celle embarquée par `firebase` 13 a une faille de niveau high.
-Les failles restantes (low/moderate) viennent de Vue 2, en fin de vie, sans correctif.
+`overrides` dans `package.json` force des versions corrigées de dépendances
+indirectes : `@grpc/grpc-js` (via `firebase` 13) et l'outillage de Vue CLI 5
+(`webpack-dev-server` 6, `workbox` 7, `postcss`, `serialize-javascript`,
+`cross-spawn`, `uuid`, `glob`). `webpack-dev-server` 6 exige **Node ≥ 22.15**.
+Les failles restantes (low/moderate) viennent toutes de Vue 2, en fin de vie :
+aucun correctif sans migration vers Vue 3.
 
 Avant de pousser, même vérification en local :
 
