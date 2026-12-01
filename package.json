@@ -42,7 +42,11 @@
       "plugin:vue/essential",
       "eslint:recommended"
     ],
-    "rules": {},
+    "rules": {
+      "no-mixed-spaces-and-tabs": "warn",
+      "no-unused-vars": "warn",
+      "vue/no-unused-components": "warn"
+    },
     "parserOptions": {
       "parser": "@babel/eslint-parser",
       "requireConfigFile": false
@@ -52,5 +56,8 @@
     "> 1%",
     "last 2 versions",
     "not dead"
-  ]
+  ],
+  "overrides": {
+    "@grpc/grpc-js": "^1.13.7"
+  }
 }

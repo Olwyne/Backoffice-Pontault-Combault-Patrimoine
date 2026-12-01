@@ -25,7 +25,6 @@
           <div class="link" @click="navigateTo('EditLink')">{{ content.fileName }}</div> <div v-if="content.type !== 'adhesionWeb'" class="link" @click="download()">consulter</div>
         </div>
       </div>
-    </div>
   </div>
 </template>
 

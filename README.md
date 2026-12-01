@@ -52,5 +52,50 @@ Déploiement en prod (nécessite l'accès à la console du projet) :
 
 ```bash
 npm run build   # build de prod dans dist/
-npm run lint    # ESLint (le code historique a encore des erreurs de style)
+npm run lint -- --no-fix  # ESLint ; le style du code historique ne remonte qu'en avertissement
 ```
+
+## Intégration continue (GitHub Actions)
+
+`.github/workflows/ci.yml` tourne à chaque push sur `master` / `remise-en-etat`,
+sur chaque pull request et chaque lundi (pour l'audit) :
+
+| Job | Commande | Bloquant |
+|---|---|---|
+| lint | `npm run lint -- --no-fix` | oui (erreurs ; les avertissements de style restent affichés) |
+| build | `npm run build`, `dist/` gardé 14 jours en artefact | oui |
+| audit | `npm audit --omit=dev --audit-level=high` | oui |
+| | `npm audit` complet (outillage de build inclus) | non, informatif |
+| | `npm audit signatures` | oui |
+
+Pas de tests unitaires pour l'instant : le build sert de test de fumée.
+Dependabot (`.github/dependabot.yml`) propose les mises à jour npm chaque semaine.
+
+`package.json` force `@grpc/grpc-js` en version corrigée (`overrides`) :
+celle embarquée par `firebase` 13 a une faille de niveau high.
+Les failles restantes (low/moderate) viennent de Vue 2, en fin de vie, sans correctif.
+
+Avant de pousser, même vérification en local :
+
+```bash
+npm ci && npm run lint -- --no-fix && npm run build && npm audit --omit=dev --audit-level=high
+```
+
+## Déploiement
+
+`.github/workflows/deploy.yml` se lance à la main (onglet Actions, « Deploy »)
+ou en poussant un tag `v*` :
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+Il relance toute la CI puis récupère `dist/` dans un job rattaché à
+l'environnement GitHub `production` (relecteurs obligatoires configurables dans
+Settings > Environments).
+
+**L'hébergeur n'est pas encore choisi** : le job s'arrête sur un avertissement
+et `dist/` reste téléchargeable dans l'artefact du run. Pour brancher la
+publication, décommenter dans `deploy.yml` l'exemple qui correspond
+(Firebase Hosting ou rsync par SSH) et ajouter les secrets qu'il demande
+dans Settings > Secrets and variables > Actions.
