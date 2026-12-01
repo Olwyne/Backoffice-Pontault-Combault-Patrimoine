@@ -10,16 +10,16 @@
                 </ul>
             </p>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="walks">S�lectionner la balade � supprimer</label>
-                <select multiple id="choiceWalkDelete" v-model="choiceWalkDelete" name="choiceWalkDelete" class="form-control">
+                <select multiple id="choiceWalkDelete" v-model="choiceWalkDelete" name="choiceWalkDelete" class="form-select">
                     <option v-for="walk in walks" v-bind:key="walk" v-bind:value="walk">
                         {{walk}}
                     </option>
                 </select>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <input type="submit" value="Supprimer" class="btn btn-primary">
             </div>
         </form>
@@ -27,6 +27,7 @@
 </template>
 
 <script>
+import { get, query, ref, orderByKey, remove } from 'firebase/database'
 import { db } from '../../../config/db'
 
 export default {
@@ -43,14 +44,13 @@ export default {
     },
     methods:{
         checkFormDelete(){
-            db.ref('app/walks/'+this.choiceWalkDelete).remove().then(() => {
+            remove(ref(db, 'app/walks/'+this.choiceWalkDelete)).then(() => {
             
             })
         },
         readWalks(){
             let self=this
-            var query =  db.ref('app/walks/').orderByKey();
-            query.once("value")
+            get(query(ref(db, 'app/walks/'), orderByKey()))
             .then(function(snapshot) {
                 snapshot.forEach(function(childSnapshot) {
                     self.walks.push(childSnapshot.key);

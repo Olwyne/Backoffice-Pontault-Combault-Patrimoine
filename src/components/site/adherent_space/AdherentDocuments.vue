@@ -18,6 +18,7 @@
 </template>
 
 <script>
+import { get, ref } from 'firebase/database'
 import { db } from '../../../config/db'
 import AdherentDocumentSection from './AdherentDocumentSection'
 export default {
@@ -41,10 +42,10 @@ export default {
     }
   },
   created() {
-    db.ref('site/documents/').once('value').then((snapshot) => {
+    get(ref(db, 'site/documents/')).then((snapshot) => {
       this.documents = snapshot.val() ? snapshot.val() : {}
     });
-    db.ref('/site/contents/links/status').once('value').then((snapshot) => {
+    get(ref(db, '/site/contents/links/status')).then((snapshot) => {
       this.calendarFile = snapshot.val() ? snapshot.val().file : null
     });
 

@@ -40,6 +40,7 @@
 </template>
 
 <script>
+import { ref, update, remove } from 'firebase/database'
 import { db } from '../../../config/db'
 export default {
   props:['adherent', 'adherentId'],
@@ -61,14 +62,14 @@ export default {
       this.isPopupOpen = !this.isPopupOpen
     },
     deleteAdherent() {
-      db.ref('site/users/' + this.adherentId).remove()
+      remove(ref(db, 'site/users/' + this.adherentId))
       .then(() => {
         this.deleted = true
         this.updatePopup()
       })
     },
     updateAdherentAccess() {
-      db.ref('site/users/' + this.adherentId).update({hasAccess: this.hasAccess})
+      update(ref(db, 'site/users/' + this.adherentId), {hasAccess: this.hasAccess})
     }
   }
 };

@@ -48,7 +48,8 @@
 </template>
 
 <script>
-import firebase from "firebase/compat/app"
+import { signInWithEmailAndPassword } from 'firebase/auth'
+import { auth } from '../../../config/db'
 
 export default {
   props:['destination'],
@@ -65,9 +66,7 @@ export default {
   },
   methods: {
     submit() {
-      firebase
-        .auth()
-        .signInWithEmailAndPassword(this.form.email, this.form.password)
+      signInWithEmailAndPassword(auth, this.form.email, this.form.password)
         .then(() => {
           this.$router.push({ name: this.destination });
         })

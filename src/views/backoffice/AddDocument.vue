@@ -41,6 +41,9 @@
 </template>
 
 <script>
+import { pushWithProps } from '../../router/index'
+import { ref, set } from 'firebase/database'
+import { uploadBytesResumable, getDownloadURL, ref as storageChild } from 'firebase/storage'
 import { db, storageRef } from '../../config/db'
 export default {
   props: ['title', 'type'],
@@ -58,7 +61,7 @@ export default {
   },
   methods: {
     returnToSelection() {
-      this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleDocuments' }})
+      pushWithProps("BackofficeSite", { previousTab: 'handleDocuments' })
     },
     addFile(event) {
       this.form.file = event.target.files[0]
@@ -66,19 +69,19 @@ export default {
     submit(){ 
       const path = '/site/adherents/' + this.type + '/' +this.form.file.name
 
-      let uploadTask = storageRef.child(path).put(this.form.file, {contentType: this.form.file.type })
+      let uploadTask = uploadBytesResumable(storageChild(storageRef, path), this.form.file, {contentType: this.form.file.type })
       
       uploadTask.on('state_changed', (snapshot) => {
         var progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
         this.upload = progress
       }, () => {}, () => {
-        uploadTask.snapshot.ref.getDownloadURL().then((downloadURL) => {
-          db.ref('site/documents/' + this.type + '/' + this.form.documentName).set({
+        getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+          set(ref(db, 'site/documents/' + this.type + '/' + this.form.documentName), {
             fileName: this.form.file.name,
             file: downloadURL,
             uploadDate: new Date().getTime()
           }).then(() => {
-            this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleDocuments' }})
+            pushWithProps("BackofficeSite", { previousTab: 'handleDocuments' })
           })
         })
       })

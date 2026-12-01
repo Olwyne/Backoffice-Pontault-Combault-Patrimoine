@@ -1,63 +1,65 @@
 <template>
     <div class="container containerBackoffice" role="tablist">
-        <b-card no-body class="mb-1">
+        <div class="card mb-1">
             <div header-tag="header" class="p-1" role="tab">
-                <div class="m-2 d-flex justify-content-between" block href="#" v-b-toggle.accordion-1 variant="info">
+                <div class="m-2 d-flex justify-content-between" block href="#" variant="info" role="button" tabindex="0" :aria-controls="'accordion-1'" :aria-expanded="isOpen('accordion-1') ? 'true' : 'false'" @click="toggle('accordion-1')" @keydown.enter.space.self.prevent="toggle('accordion-1')">
                     <h1>
-                        Lieux <button @click="setActivePageBackoffice('FormAddLocation')" class="ml-1 btn btn-primary">Ajouter un lieu</button>
+                        Lieux <button @click="setActivePageBackoffice('FormAddLocation')" class="ms-1 btn btn-primary">Ajouter un lieu</button>
                     </h1>
                     <div class="d-flex flex-column justify-content-center">
                         <img class="down-icon" src="../../../img/down.png" />
                     </div>
                 </div>
             </div>
-            <b-collapse id="accordion-1" accordion="my-accordion" role="tabpanel">
-                <b-card-body>
+            <div :id="'accordion-1'" class="collapse" :class="{ show: isOpen('accordion-1') }" role="tabpanel">
+                <div class="card-body">
                     <LocationBoxBackoffice v-for="location in getBackofficeLocation" :key="location.name" :location='location'></LocationBoxBackoffice>
-                </b-card-body>
-            </b-collapse>
-        </b-card>
+                </div>
+            </div>
+        </div>
 
-        <b-card no-body class="mb-1">
+        <div class="card mb-1">
             <div header-tag="header" class="p-1" role="tab">
-                <div class="m-2 d-flex justify-content-between" block href="#" v-b-toggle.accordion-2 variant="info">
-                    <h1>Balades <button @click="setActivePageBackoffice('FormAddWalk')" class="ml-1 btn btn-primary">Ajouter une balade</button></h1>
+                <div class="m-2 d-flex justify-content-between" block href="#" variant="info" role="button" tabindex="0" :aria-controls="'accordion-2'" :aria-expanded="isOpen('accordion-2') ? 'true' : 'false'" @click="toggle('accordion-2')" @keydown.enter.space.self.prevent="toggle('accordion-2')">
+                    <h1>Balades <button @click="setActivePageBackoffice('FormAddWalk')" class="ms-1 btn btn-primary">Ajouter une balade</button></h1>
                     <div class="d-flex flex-column justify-content-center">
                         <img class="down-icon" src="../../../img/down.png" />
                     </div>
                 </div>
             </div>
-            <b-collapse id="accordion-2" accordion="my-accordion" role="tabpanel">
-                <b-card-body>
+            <div :id="'accordion-2'" class="collapse" :class="{ show: isOpen('accordion-2') }" role="tabpanel">
+                <div class="card-body">
                     <BaladeBoxBackoffice v-for="walk in getBackofficeWalk" :key="walk.name" :walk='walk'></BaladeBoxBackoffice>
-                </b-card-body>
-            </b-collapse>
-        </b-card>
+                </div>
+            </div>
+        </div>
 
-        <b-card no-body class="mb-1">
+        <div class="card mb-1">
             <div header-tag="header" class="p-1" role="tab">
-                <div class="m-2 d-flex justify-content-between" block href="#" v-b-toggle.accordion-3 variant="info">
+                <div class="m-2 d-flex justify-content-between" block href="#" variant="info" role="button" tabindex="0" :aria-controls="'accordion-3'" :aria-expanded="isOpen('accordion-3') ? 'true' : 'false'" @click="toggle('accordion-3')" @keydown.enter.space.self.prevent="toggle('accordion-3')">
                     <h1>
-                        Questions <button @click="setActivePageBackoffice('FormAddQuestion')" class="ml-1 btn btn-primary">Ajouter une question</button>
+                        Questions <button @click="setActivePageBackoffice('FormAddQuestion')" class="ms-1 btn btn-primary">Ajouter une question</button>
                     </h1>
                     <div class="d-flex flex-column justify-content-center">
                         <img class="down-icon" src="../../../img/down.png" />
                     </div>
                 </div>
             </div>
-            <b-collapse id="accordion-3" accordion="my-accordion" role="tabpanel">
-                <b-card-body>
+            <div :id="'accordion-3'" class="collapse" :class="{ show: isOpen('accordion-3') }" role="tabpanel">
+                <div class="card-body">
                     <QuestionBoxBackoffice v-for="question in getBackofficeQuestion" :key="question.name" :question='question'></QuestionBoxBackoffice>
-                </b-card-body>
-            </b-collapse>
-        </b-card>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script>
     // RecentDocuments.vue
-    import { db, storageRef } from '../../../config/db'
-    import { mapActions, mapGetters } from 'vuex'
+    import { get, query, ref, orderByKey } from 'firebase/database'
+    import { db } from '../../../config/db'
+    import { mapActions, mapState } from 'pinia'
+    import { useStore } from '../../../store/store'
 
 
     import LocationBoxBackoffice from './LocationBoxBackoffice'
@@ -67,6 +69,8 @@
     import FormAddLocation from './FormAddLocation'
     import FormAddWalk from './FormAddWalk'
     import FormDeleteWalk from './FormDeleteWalk'
+    
+    import { accordionMethods } from '../../../config/accordion'
     
     export default {
         name: "Backoffice",
@@ -88,7 +92,8 @@
             }
         },
         methods: {
-            ...mapActions([
+            ...accordionMethods,
+            ...mapActions(useStore, [
                 'setActivePageBackoffice',
                 'setBackofficeLocation',
                 'setBackofficeWalk',
@@ -96,8 +101,7 @@
             ]),
             readLocations() {
                 let self = this
-                var query = db.ref('app/locations/').orderByKey();
-                query.once("value")
+                get(query(ref(db, 'app/locations/'), orderByKey()))
                     .then(function (snapshot) {
                         snapshot.forEach(function (childSnapshot) {
                             self.locations.push(childSnapshot.val());
@@ -107,8 +111,7 @@
             },
             readWalks() {
                 let self = this
-                var query = db.ref('app/walks/').orderByKey();
-                query.once("value")
+                get(query(ref(db, 'app/walks/'), orderByKey()))
                     .then(function (snapshot) {
                         snapshot.forEach(function (childSnapshot) {
                             self.walks.push(childSnapshot.val());
@@ -119,8 +122,7 @@
             },
             readQuestions() {
                 let self = this
-                var query = db.ref('app/questions/').orderByKey();
-                query.once("value")
+                get(query(ref(db, 'app/questions/'), orderByKey()))
                     .then(function (snapshot) {
                         snapshot.forEach(function (childSnapshot) {
                             self.questions.push(childSnapshot.val());
@@ -132,7 +134,7 @@
 
         },
         computed: {
-            ...mapGetters([
+            ...mapState(useStore, [
                 'getBackofficeLocation',
                 'getBackofficeWalk',
                 'getBackofficeQuestion'

@@ -7,8 +7,9 @@
 
 <script>
 // RecentDocuments.vue
-import { db,storageRef } from '../../config/db'
-import {mapActions, mapGetters} from 'vuex'
+
+import { mapActions, mapState } from 'pinia'
+import { useStore } from '../../store/store'
 
 import FormDeleteLocation from '../../components/backoffice/app/FormDeleteLocation'
 import FormAddLocation from '../../components/backoffice/app/FormAddLocation'
@@ -40,7 +41,7 @@ import FormChangeQuestion from '../../components/backoffice/app/FormChangeQuesti
     }
   },
   methods:{
-	  ... mapActions([
+	  ...mapActions(useStore, [
                 'setActivePageBackoffice',
         ]),
         returnToSelection() {
@@ -49,7 +50,7 @@ import FormChangeQuestion from '../../components/backoffice/app/FormChangeQuesti
   
   },
   computed:{
-            ... mapGetters([
+            ...mapState(useStore, [
                 'getActivePageBackoffice'
             ]),
 	},

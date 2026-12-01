@@ -27,7 +27,9 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from 'vuex'
+import { mapActions, mapState } from 'pinia'
+import { useStore } from '../../../store/store'
+import { ref, update, remove } from 'firebase/database'
 import { db } from '../../../config/db'
 
 
@@ -40,19 +42,19 @@ import { db } from '../../../config/db'
             }
         },
         methods: {
-            ... mapActions([
+            ...mapActions(useStore, [
                 'deleteBackofficeWalk',
                 'setActivePageBackoffice',
                 'setBackofficeWalk'
             ]),
             removeWalkCarnet(name) {
                 this.deleteBackofficeWalk(this.walk)
-                db.ref('app/walks/'+name).remove().then(() => {
+                remove(ref(db, 'app/walks/'+name)).then(() => {
                      let date=new Date().toLocaleString()
                     var data={
                         walks : date
                     }
-                    db.ref('app/lastUpdates').update(data);
+                    update(ref(db, 'app/lastUpdates'), data);
             })
             },
 
@@ -60,7 +62,7 @@ import { db } from '../../../config/db'
         mounted:function(){
         },
         computed:{
-            ... mapGetters([
+            ...mapState(useStore, [
                 'getLocalStoreWalk',
                 
             ]),

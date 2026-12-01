@@ -21,6 +21,7 @@
 </template>
 
 <script>
+import { get, ref } from 'firebase/database'
 import { db } from '../../../config/db'
 import defaultImage from '../../../img/site/whoarewe.jpg'
 export default {
@@ -35,7 +36,7 @@ export default {
   methods: {
   },
   created() {
-    db.ref('site/contents/home/whoarewe').once('value').then((snapshot) => {
+    get(ref(db, 'site/contents/home/whoarewe')).then((snapshot) => {
       this.whoarewe = snapshot.val() ? snapshot.val() : {}
     });
   }

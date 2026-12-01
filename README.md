@@ -2,7 +2,8 @@
 
 Site de l'association (pages publiques + espace adhérent) et backoffice
 (contenus du site + contenus de l'application « Découvrir Pontault-Combault »).
-Vue 2.7, Vue CLI 5, Firebase (Realtime Database, Auth, Storage) en mode `compat`.
+Vue 3, Vite, vue-router, Pinia, Bootstrap 5, Firebase (Realtime Database, Auth, Storage) en API modulaire.
+Node ≥ 22.15.
 
 ## Lancer en local (Docker)
 
@@ -51,8 +52,10 @@ Déploiement en prod (nécessite l'accès à la console du projet) :
 ## Commandes
 
 ```bash
+npm run serve   # serveur de dev Vite (émulateurs si VITE_USE_EMULATORS=true)
 npm run build   # build de prod dans dist/
-npm run lint -- --no-fix  # ESLint ; le style du code historique ne remonte qu'en avertissement
+npm run preview # sert dist/ en local
+npm run lint -- --no-fix  # ESLint (eslint.config.js) ; le style du code historique ne remonte qu'en avertissement
 ```
 
 ## Intégration continue (GitHub Actions)
@@ -71,12 +74,8 @@ sur chaque pull request et chaque lundi (pour l'audit) :
 Pas de tests unitaires pour l'instant : le build sert de test de fumée.
 Dependabot (`.github/dependabot.yml`) propose les mises à jour npm chaque semaine.
 
-`overrides` dans `package.json` force des versions corrigées de dépendances
-indirectes : `@grpc/grpc-js` (via `firebase` 13) et l'outillage de Vue CLI 5
-(`webpack-dev-server` 6, `workbox` 7, `postcss`, `serialize-javascript`,
-`cross-spawn`, `uuid`, `glob`). `webpack-dev-server` 6 exige **Node ≥ 22.15**.
-Les failles restantes (low/moderate) viennent toutes de Vue 2, en fin de vie :
-aucun correctif sans migration vers Vue 3.
+`overrides` dans `package.json` force une version corrigée de `@grpc/grpc-js`
+(dépendance indirecte de `firebase` 13). `npm audit` ne remonte aucune faille.
 
 Avant de pousser, même vérification en local :
 

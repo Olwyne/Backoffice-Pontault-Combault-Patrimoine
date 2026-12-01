@@ -21,6 +21,7 @@
 </template>
 
 <script>
+import { get, ref } from 'firebase/database'
 import { db } from '../../../config/db'
 export default {
   data() {
@@ -36,7 +37,7 @@ export default {
     }
   },
   created() {
-    db.ref('site/contents/home/mobileapp').once('value').then((snapshot) => {
+    get(ref(db, 'site/contents/home/mobileapp')).then((snapshot) => {
       this.mobileapp = snapshot.val() ? snapshot.val() : {}
     });
   }

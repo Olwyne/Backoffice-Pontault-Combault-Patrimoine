@@ -27,6 +27,10 @@ export default {
 
 <style>
     @import url('https://fonts.googleapis.com/css?family=Roboto&display=swap');
+    /* Bootstrap 4 reboot defaults the layout relied on (Bootstrap 5 changed them) */
+    label { margin-bottom: .5rem; }
+    a { text-decoration: none; }
+    a:hover { text-decoration: underline; }
     #appContainer {
         width:100%;
         height:100%;

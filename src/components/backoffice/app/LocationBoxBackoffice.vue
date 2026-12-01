@@ -23,7 +23,9 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from 'vuex'
+import { mapActions } from 'pinia'
+import { useStore } from '../../../store/store'
+import { get, query, ref, orderByKey, update, remove } from 'firebase/database'
 import { db } from '../../../config/db'
 
 
@@ -38,7 +40,7 @@ import { db } from '../../../config/db'
             }
         },
         methods: {
-            ... mapActions([
+            ...mapActions(useStore, [
                 'deleteBackofficeLocation',
                 'setActivePageBackoffice',
                 'setBackofficeLocation'
@@ -46,10 +48,9 @@ import { db } from '../../../config/db'
             removeLocationCarnet(name) {
                 this.deleteBackofficeLocation(this.location)
                  
-                db.ref('app/locations/'+name).remove().then(() => {
+                remove(ref(db, 'app/locations/'+name)).then(() => {
                     let self=this
-                    var query =  db.ref('app/walks/').orderByKey();
-                    query.once("value").then(function(snapshot) {
+                    get(query(ref(db, 'app/walks/'), orderByKey())).then(function(snapshot) {
                         snapshot.forEach(function(childSnapshot) {
                             let present=childSnapshot.val()
                             let stored = present.locations
@@ -57,13 +58,13 @@ import { db } from '../../../config/db'
                             stored.forEach(function(child){
                                    
                                     if(child==self.location.name){
-                                        db.ref('app/walks/'+present.name+'/locations/'+tmp).remove();
+                                        remove(ref(db, 'app/walks/'+present.name+'/locations/'+tmp));
                                          let date=new Date().toLocaleString()
                                         var data={
                                             locations : date,
                                             walks:date
                                         }
-                                        db.ref('app/lastUpdates').update(data);
+                                        update(ref(db, 'app/lastUpdates'), data);
                                     }else{
                                         tmp++
                                     }

@@ -1,6 +1,5 @@
-import Vue from 'vue';
-import firebase from "firebase/compat/app";
-import Router from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
+import { auth } from '../config/db'
 
 
 import LoginAdministration from '../views/site/LoginAdministration'
@@ -25,14 +24,16 @@ import Terms from '../views/site/Terms'
 
 import EditProfile from '../components/commons/EditProfile'
 
-Vue.use(Router)
+// vue-router 4+ drops params missing from the path: route props travel in history.state instead
+export const pushWithProps = (name, props) =>
+  router.push({ name, state: { props: JSON.parse(JSON.stringify(props)) } })
+const stateProps = () => (history.state && history.state.props) || {}
 
-const router = new Router({
-  mode: 'history',
-  base: process.env.BASE_URL,
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '*',
+      path: '/:pathMatch(.*)*',
       redirect: '/'
     },
     {
@@ -66,7 +67,7 @@ const router = new Router({
       name: 'editProfile',
       component: EditProfile,
       meta: { requiresAuth: true },
-      props: true
+      props: stateProps
     },
     {
       path: '/loginAdministration',
@@ -90,49 +91,49 @@ const router = new Router({
       name: 'BackofficeSite',
       component: BackofficeSite,
       meta: { requiresAdminAuth: true },
-      props: true
+      props: stateProps
     },
     {
       path: '/backoffice/site/ajoutDocument',
       name: 'AddDocument',
       component: AddDocument,
       meta: { requiresAdminAuth: true },
-      props: true
+      props: stateProps
     },
     {
       path: '/backoffice/site/editionContenu',
       name: 'EditContent',
       component: EditContent,
       meta: { requiresAdminAuth: true },
-      props: true
+      props: stateProps
     },
     {
       path: '/backoffice/site/editionLien',
       name: 'EditLink',
       component: EditLink,
       meta: { requiresAdminAuth: true },
-      props: true
+      props: stateProps
     },
     {
       path: '/backoffice/site/ajoutRevue',
       name: 'AddReview',
       component: AddReview,
       meta: { requiresAdminAuth: true },
-      props: true
+      props: stateProps
     }, 
     {
       path: '/backoffice/site/ajoutActualite',
       name: 'AddNews',
       component: AddNews,
       meta: { requiresAdminAuth: true },
-      props: true
+      props: stateProps
     },
     {
       path: '/backoffice/site/editionActualite',
       name: 'EditNews',
       component: EditNews,
       meta: { requiresAdminAuth: true },
-      props: true
+      props: stateProps
     },
     {
       path: '/actualite',
@@ -149,33 +150,22 @@ const router = new Router({
       name: 'EditTerms',
       component: EditTerms,
       meta: { requiresAdminAuth: true },
-      props: true
+      props: stateProps
     },
 
   ]
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   const requiresAdminAuth = to.matched.some(record => record.meta.requiresAdminAuth)
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
+  const currentUser = auth.currentUser
 
-  if(requiresAdminAuth || requiresAuth ) {
-    const currentUser = firebase.auth().currentUser
-    if(requiresAdminAuth) {
-      let isAdmin = false
-      if(currentUser) {
-        isAdmin = currentUser.email === 'contact@pontault-combault-patrimoine.fr'
-      }
-      if(!isAdmin) next('loginAdministration')
-      else next()
-    }
-    else {
-      if(!currentUser) next('/loginAdherent')
-      else next()
-    }
-
+  if(requiresAdminAuth) {
+    const isAdmin = !!currentUser && currentUser.email === 'contact@pontault-combault-patrimoine.fr'
+    if(!isAdmin) return '/loginAdministration'
   }
-  else next()
+  else if(requiresAuth && !currentUser) return '/loginAdherent'
 })
 
 export default router

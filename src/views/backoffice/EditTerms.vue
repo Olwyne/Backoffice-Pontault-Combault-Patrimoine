@@ -26,6 +26,8 @@
 </template>
 
 <script>
+import { pushWithProps } from '../../router/index'
+import { ref, update } from 'firebase/database'
 import { db } from '../../config/db'
 export default {
   props:['content'],
@@ -40,13 +42,13 @@ export default {
   },
   methods: {
     returnToSelection() {
-      this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
+      pushWithProps("BackofficeSite", { previousTab: 'handleContents' })
     },
     submit(){
-      db.ref('site/contents/terms').update({
+      update(ref(db, 'site/contents/terms'), {
         content: this.form.content,
       }).then(() => {
-        this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
+        pushWithProps("BackofficeSite", { previousTab: 'handleContents' })
       })
     }
   },

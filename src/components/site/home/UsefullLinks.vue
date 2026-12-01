@@ -36,6 +36,7 @@
 </template>
 
 <script>
+import { get, ref } from 'firebase/database'
 import { db } from '../../../config/db'
 export default {
   data() {
@@ -63,13 +64,13 @@ export default {
     }
   },
   created() {
-    db.ref('/site/contents/links/status').once('value').then((snapshot) => {
+    get(ref(db, '/site/contents/links/status')).then((snapshot) => {
       this.statusFile = snapshot.val() ? snapshot.val().file : null
     });
-     db.ref('/site/contents/links/adhesion').once('value').then((snapshot) => {
+     get(ref(db, '/site/contents/links/adhesion')).then((snapshot) => {
       this.adhesionFile = snapshot.val() ? snapshot.val().file : null
     });
-    db.ref('/site/contents/links/adhesionWeb').once('value').then((snapshot) => {
+    get(ref(db, '/site/contents/links/adhesionWeb')).then((snapshot) => {
       this.adhesionWebFile = snapshot.val() ? snapshot.val().file : null
     });
   }

@@ -9,6 +9,7 @@
 </template>
 
 <script>
+import { get, ref } from 'firebase/database'
 import { db } from '../../config/db'
 import Header from '../../components/site/commons/Header'
 import Footer from '../../components/site/commons/Footer'
@@ -25,7 +26,7 @@ export default {
   methods: {
   },
   created(){
-     db.ref('site/contents/terms').once('value').then((snapshot) => {
+     get(ref(db, 'site/contents/terms')).then((snapshot) => {
       this.terms = snapshot.val()
     });
   }

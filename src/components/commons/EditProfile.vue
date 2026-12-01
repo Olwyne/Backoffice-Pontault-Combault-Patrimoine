@@ -124,9 +124,10 @@
 </template>
 
 <script>
-import firebase from "firebase/compat/app"
-import userStore from "../../store/userStore";
-import { db } from '../../config/db'
+import { EmailAuthProvider, reauthenticateWithCredential, updateEmail, updatePassword } from 'firebase/auth'
+import { useUserStore } from "../../store/userStore";
+import { get, ref, update } from 'firebase/database'
+import { db, auth } from '../../config/db'
 import NavBar from './NavBar'
 import Header from '../site/commons/Header'
 import Footer from '../site/commons/Footer'
@@ -182,23 +183,23 @@ export default {
       }
     },
     changeInfos(newDatas) {
-      const user = firebase.auth().currentUser;
-      const credential = firebase.auth.EmailAuthProvider.credential(
+      const user = auth.currentUser;
+      const credential = EmailAuthProvider.credential(
         user.email, 
         this.form.currentPassword
       );
 
-      user.reauthenticateWithCredential(credential)
+      reauthenticateWithCredential(user, credential)
       .then(() => {
-        user.updateEmail(this.form.email)
+        updateEmail(user, this.form.email)
         .then(() => {
           if(this.form.newPassword) {
-            user.updatePassword(this.form.newPassword)
+            updatePassword(user, this.form.newPassword)
           }
         }).then(() => {
-          db.ref('site/users/' + user.uid).update(newDatas).then(() => {
-            db.ref('site/users/' + user.uid).once('value').then((snapshot) => {
-              userStore.dispatch("fetchUser", snapshot.val());
+          update(ref(db, 'site/users/' + user.uid), newDatas).then(() => {
+            get(ref(db, 'site/users/' + user.uid)).then((snapshot) => {
+              useUserStore().fetchUser(snapshot.val());
               this.$router.push({ name: this.from ? this.from : 'espaceAdherent' }).catch(() => {})
             });
           })
@@ -213,7 +214,7 @@ export default {
     },
   },
   created() {
-    const user = userStore.getters.user
+    const user = useUserStore().user
     this.form = { 
       ...user.datas, 
       currentPassword: "", 
