@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [master, remise-en-etat]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # audit hebdo : de nouvelles failles sortent sans push
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint -- --no-fix
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 14
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit dépendances de prod (bloquant à partir de high)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Audit complet, outillage de build inclus (bloquant à partir de high)
+        run: npm audit --audit-level=high
+      - name: Signatures des paquets
+        run: npm ci --ignore-scripts && npm audit signatures

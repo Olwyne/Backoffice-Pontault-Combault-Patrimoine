@@ -81,15 +81,11 @@
         },
         data() {
             return {
-                documents: [],
                 errors: [],
                 locations: [],
                 walks: [],
                 questions:[]
             }
-        },
-        firebase: {
-            documents: db.ref()
         },
         methods: {
             ...mapActions([

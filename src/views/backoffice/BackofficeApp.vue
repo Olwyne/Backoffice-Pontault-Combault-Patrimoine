@@ -35,13 +35,9 @@ import FormChangeQuestion from '../../components/backoffice/app/FormChangeQuesti
   },
   data() {
     return {
-      documents: [],
 	  errors: [],
 	  activePage: 'ListeBackoffice'
     }
-  },
-  firebase: {
-    documents: db.ref()
   },
   methods:{
 	  ... mapActions([

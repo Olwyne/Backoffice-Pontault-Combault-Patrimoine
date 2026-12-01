@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import firebase from "firebase";
+import firebase from "firebase/compat/app";
 import userStore from "../../store/userStore";
 export default {
   props:['pseudo', 'from', 'mode'],

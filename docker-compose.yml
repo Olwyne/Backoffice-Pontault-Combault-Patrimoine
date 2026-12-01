@@ -1,0 +1,48 @@
+# The PWA repo must be cloned next to this one (../Pontault-Combault-Patrimoine).
+services:
+  firebase:
+    build:
+      context: docker
+      dockerfile: firebase.Dockerfile
+    working_dir: /firebase
+    volumes:
+      - ./:/firebase
+    # First run: build the seed from prod public data. Data is saved back on stop.
+    command:
+      - sh
+      - -c
+      - "[ -d emulator-data ] || node docker/seed.js emulator-data; exec firebase emulators:start --project patrimoine-pontault-combault --only auth,database,storage --import=emulator-data --export-on-exit=emulator-data"
+    stop_signal: SIGINT
+    stop_grace_period: 30s
+    ports:
+      - "4010:4010"  # emulator UI
+      - "9010:9010"  # database
+      - "9109:9109"  # auth
+      - "9209:9209"  # storage
+      - "4410:4410"  # hub
+
+  backoffice:
+    image: node:22
+    working_dir: /app
+    volumes:
+      - ./:/app
+    environment:
+      - VUE_APP_USE_EMULATORS=true
+    command: sh -c "npm ci --no-audit --no-fund && npx vue-cli-service serve --port 8180"
+    ports:
+      - "8180:8180"
+    depends_on:
+      - firebase
+
+  pwa:
+    image: node:22
+    working_dir: /app
+    volumes:
+      - ../Pontault-Combault-Patrimoine:/app
+    environment:
+      - VUE_APP_USE_EMULATORS=true
+    command: sh -c "npm ci --no-audit --no-fund && npx vue-cli-service serve --port 8181"
+    ports:
+      - "8181:8181"
+    depends_on:
+      - firebase

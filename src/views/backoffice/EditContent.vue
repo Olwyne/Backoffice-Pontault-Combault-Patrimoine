@@ -59,8 +59,21 @@
             Où les x représentent la suite après le v= sur un lien youtube
           </div>
         </div>
+        <div v-if="subtype === 'whoarewe'">
+          <label for="image">Photo de l'équipe</label>
+          <div>
+            <img class="imagePreview" :src="imagePreview || content.image || defaultImage" alt="Photo actuelle">
+          </div>
+          <div>
+            <input id="image" type="file" name="image" accept="image/png, image/jpeg" @change="pickImage">
+          </div>
+          <div class="urlInfos">
+            JPG ou PNG, 1 Mo maximum. Laisser vide pour garder la photo actuelle.
+            <span v-if="form.video"><br>La photo ne s'affiche sur le site que si aucune vidéo n'est renseignée.</span>
+          </div>
+        </div>
         <div class="standartContainer column">
-          <button type="submit" class="submit">Modifier</button>
+          <button type="submit" class="submit" :disabled="saving">{{ saving ? 'Enregistrement…' : 'Modifier' }}</button>
         </div>
       </form>
     </div>
@@ -68,7 +81,11 @@
 </template>
 
 <script>
-import { db } from '../../config/db'
+import { db, storageRef } from '../../config/db'
+import defaultImage from '../../img/site/whoarewe.jpg'
+
+const MAX_IMAGE_SIZE = 1024 * 1024
+
 export default {
   props:['content', 'type', 'subtype'],
   data() {
@@ -78,8 +95,15 @@ export default {
         subtitle: this.content.subtitle,
         content: this.content.content,
         video: this.content.video ? this.content.video : null
-      }
+      },
+      imageFile: null,
+      imagePreview: null,
+      defaultImage,
+      saving: false
     };
+  },
+  beforeDestroy() {
+    if (this.imagePreview) URL.revokeObjectURL(this.imagePreview)
   },
   components: {
   },
@@ -87,15 +111,44 @@ export default {
     returnToSelection() {
       this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
     },
-    submit(){
-      db.ref('site/contents/' + this.type + '/' + this.subtype).update({
-        title: this.form.title,
-        subtitle: this.form.subtitle,
-        content: this.form.content,
-        video: this.form.video
-      }).then(() => {
+    pickImage(event) {
+      const file = event.target.files[0]
+      if (this.imagePreview) URL.revokeObjectURL(this.imagePreview)
+      this.imageFile = null
+      this.imagePreview = null
+      if (!file) return
+      if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > MAX_IMAGE_SIZE) {
+        alert("La photo doit être au format JPG ou PNG et faire 1 Mo maximum.")
+        event.target.value = ''
+        return
+      }
+      this.imageFile = file
+      this.imagePreview = URL.createObjectURL(file)
+    },
+    async uploadImage() {
+      const ext = this.imageFile.type === 'image/png' ? 'png' : 'jpg'
+      const ref = storageRef.child('site/home/whoarewe-' + Date.now() + '.' + ext)
+      await ref.put(this.imageFile, { contentType: this.imageFile.type })
+      return ref.getDownloadURL()
+    },
+    async submit(){
+      this.saving = true
+      try {
+        const update = {
+          title: this.form.title,
+          subtitle: this.form.subtitle,
+          content: this.form.content,
+          video: this.form.video
+        }
+        if (this.imageFile) update.image = await this.uploadImage()
+        await db.ref('site/contents/' + this.type + '/' + this.subtype).update(update)
         this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
-      })
+      } catch (e) {
+        console.error(e)
+        alert("L'enregistrement a échoué, rien n'a été modifié. Réessayez plus tard.")
+      } finally {
+        this.saving = false
+      }
     }
   },
   computed: {
@@ -104,6 +157,10 @@ export default {
 </script>
 
 <style>
+.imagePreview {
+  max-width: 300px;
+  margin: 10px 0;
+}
 .urlInfos {
   text-align: center;
   font-size:12px;

@@ -289,7 +289,7 @@ export default {
                 else{
                     if(this.nameWalk==this.walk.name){
                         let date=new Date().toLocaleString()
-                        var postData = {
+                        let postData = {
                                 name: self.nameWalk,
                                 description: self.description,
                                 locations:self.locationsWalk,
@@ -300,7 +300,7 @@ export default {
                                 lastUpdate:date,
                                 id:self.id
                         };
-                        var updates = {};
+                        let updates = {};
                         updates[self.nameWalk] = postData;
                         db.ref('app/walks').update(updates);
                         var data={

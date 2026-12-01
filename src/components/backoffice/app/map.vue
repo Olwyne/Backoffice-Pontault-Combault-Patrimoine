@@ -20,6 +20,7 @@
 
 <script>
   import { db } from '../../../config/db'
+import { categoryMarker } from '../../../config/markers'
   import {LMap, LTileLayer, LMarker, LPolyline, LControl} from 'vue2-leaflet'
   import MarkerPopup from "./MarkerPopup";
   import { latLng } from "leaflet";
@@ -46,9 +47,6 @@
         balade:null,
         lieuxBalade: []
       };
-    },
-    firebase: {
-      documents: db.ref()
     },
     watch:{
       newcoords:function(){
@@ -114,29 +112,7 @@
                 .then(function (snapshot) {
                     snapshot.forEach(function (childSnapshot) {
                         var name = (childSnapshot.val());
-                        let catIcon;
-            let catColor;
-            if (name.category == "Histoire"){
-              catIcon = "https://firebasestorage.googleapis.com/v0/b/patrimoine-pontault-combault.appspot.com/o/app%2Fmarkers%2Fmarker-histoire.svg?alt=media&token=ef37c804-6ddb-4505-a3c3-c62aad80e139"
-              catColor = "#741d89"
-            }
-            if (name.category == "Culte"){
-              catIcon = 'https://firebasestorage.googleapis.com/v0/b/patrimoine-pontault-combault.appspot.com/o/app%2Fmarkers%2Fmarker-culte.svg?alt=media&token=6f1b79fd-d690-489f-abd8-4e4b964a9155'
-              catColor = "#a21414"
-
-            }
-            if (name.category == "Nature"){
-              catIcon = 'https://firebasestorage.googleapis.com/v0/b/patrimoine-pontault-combault.appspot.com/o/app%2Fmarkers%2Fmarker-nature.svg?alt=media&token=92822626-4c3b-47c8-9b3c-e1a4a9b96dcf'
-              catColor = "#539312"
-            }
-            if (name.category == "Culture"){
-              catIcon = 'https://firebasestorage.googleapis.com/v0/b/patrimoine-pontault-combault.appspot.com/o/app%2Fmarkers%2Fmarker-culture.svg?alt=media&token=6fdea4b4-2d43-4027-ae24-7ad838a171e3'
-              catColor = "#e66f13"
-            }
-            if (name.category == "Parc"){
-              catIcon = 'https://firebasestorage.googleapis.com/v0/b/patrimoine-pontault-combault.appspot.com/o/app%2Fmarkers%2Fmarker-parc.svg?alt=media&token=d6632431-5d31-4584-9071-b129b9f710b4'
-              catColor = "#d9d217"
-            }
+                        const { icon: catIcon, color: catColor } = categoryMarker(name.category)
             let textContent = "<div class='popupTitle' style='color:"+catColor+";'><b>"+name.name+"</b></div>"
                         
                         if (name.gps) {

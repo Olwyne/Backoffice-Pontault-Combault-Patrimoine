@@ -10,7 +10,7 @@
         frameborder="0" 
         allowfullscreen>
       </iframe>
-      <img class="imgWhoAreWe" v-if="!whoarewe.video" src="../../../img/site/whoarewe.jpg" alt="imgWhoAreWe">
+      <img class="imgWhoAreWe" v-if="!whoarewe.video" :src="whoarewe.image || defaultImage" alt="L'équipe de l'association">
     </div>
     <div class="contentContainer">
       <h3>{{whoarewe.subtitle}}</h3>
@@ -22,10 +22,12 @@
 
 <script>
 import { db } from '../../../config/db'
+import defaultImage from '../../../img/site/whoarewe.jpg'
 export default {
   data() {
     return {
-      whoarewe: {}
+      whoarewe: {},
+      defaultImage
     };
   },
   components: {

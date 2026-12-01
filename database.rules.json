@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "app": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'contact@pontault-combault-patrimoine.fr'"
+    },
+    "site": {
+      "contents": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'contact@pontault-combault-patrimoine.fr'"
+      },
+      "documents": {
+        ".read": "auth != null && (auth.token.email === 'contact@pontault-combault-patrimoine.fr' || root.child('site/users/' + auth.uid + '/hasAccess').val() === true)",
+        ".write": "auth != null && auth.token.email === 'contact@pontault-combault-patrimoine.fr'"
+      },
+      "users": {
+        ".read": "auth != null && auth.token.email === 'contact@pontault-combault-patrimoine.fr'",
+        ".write": "auth != null && auth.token.email === 'contact@pontault-combault-patrimoine.fr'",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid",
+          "hasAccess": {
+            ".validate": "(auth.token.email === 'contact@pontault-combault-patrimoine.fr') || newData.val() === false || newData.val() === data.val()"
+          }
+        }
+      }
+    }
+  }
+}

@@ -231,7 +231,7 @@ export default {
                 else{
                     if(this.nameLocation==this.location.name){
                         let date=new Date().toLocaleString()
-                        var postData = {
+                        let postData = {
                             name: self.nameLocation,
                             category: self.categoryLocation,
                             address: self.addressLocation,
@@ -244,10 +244,10 @@ export default {
                             lastUpdate:date,
                             id:self.id
                         };
-                        var updates = {};
+                        let updates = {};
                         updates[self.nameLocation] = postData;
                         db.ref('app/locations').update(updates);
-                        var data={
+                        let data={
                             locations : date
                         }
                         db.ref('app/lastUpdates').update(data);

@@ -10,7 +10,7 @@
 </template>
 
 <script>
-import firebase from "firebase"
+import firebase from "firebase/compat/app"
 import Header from "../../components/site/commons/Header"
 import NavBar from "../../components/commons/NavBar"
 import Footer from "../../components/site/commons/Footer"

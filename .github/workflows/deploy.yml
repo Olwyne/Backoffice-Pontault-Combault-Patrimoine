@@ -1,0 +1,48 @@
+name: Deploy
+
+# Lance la CI complète, puis publie le dossier dist/ construit par la CI.
+# Déclenchement : à la main (onglet Actions) ou en poussant un tag v*.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: production # ajouter des relecteurs obligatoires dans Settings > Environments si besoin
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      # À COMPLÉTER le jour où l'hébergeur est choisi. Exemples :
+      #
+      # Firebase Hosting (le projet Firebase existe déjà) : ajouter une section
+      # "hosting": { "public": "dist", "rewrites": [{ "source": "**", "destination": "/index.html" }] }
+      # dans firebase.json, créer le secret FIREBASE_SERVICE_ACCOUNT, puis :
+      #   - uses: FirebaseExtended/action-hosting-deploy@v0
+      #     with:
+      #       repoToken: ${{ secrets.GITHUB_TOKEN }}
+      #       firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      #       projectId: patrimoine-pontault-combault
+      #       channelId: live
+      #
+      # Serveur perso (SSH/rsync) : secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_KEY, puis
+      #   rsync -az --delete dist/ "$DEPLOY_USER@$DEPLOY_HOST:/var/www/<site>/"
+      - name: Cible de déploiement non configurée
+        run: |
+          echo "::warning::Aucun hébergeur configuré : dist/ est disponible en artefact de ce run."
+          ls -la dist

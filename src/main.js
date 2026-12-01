@@ -17,7 +17,7 @@ import store from "./store/store";
 import userStore from "./store/userStore";
 
 /* firebase */
-import * as firebase from "firebase";
+import firebase from "firebase/compat/app";
 
 Vue.config.productionTip = false
 
