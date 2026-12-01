@@ -29,6 +29,9 @@
 </template>
 
 <script>
+import { pushWithProps } from '../../../router/index'
+import { ref, remove } from 'firebase/database'
+import { deleteObject, ref as storageChild } from 'firebase/storage'
 import { db, storageRef } from '../../../config/db'
 export default {
   props:['content', 'type', 'subtype'],
@@ -41,28 +44,28 @@ export default {
   },
   methods: {
     navigateTo(destination) {
-      this.$router.push({ name: destination, params: { content: this.content, type: this.type, subtype: this.subtype} })
+      pushWithProps(destination, { content: this.content, type: this.type, subtype: this.subtype})
     },
     download() {
       window.open(this.content.file, '_blank');
     },
     deleteReview() {
-      db.ref('site/contents/' + this.type + '/' + this.subtype).remove()
+      remove(ref(db, 'site/contents/' + this.type + '/' + this.subtype))
       .then(() => {
-        var desertRef = storageRef.child('/site/' + this.type + '/' + this.content.fileName);
-        desertRef.delete().then(() => {
+        var desertRef = storageChild(storageRef, '/site/' + this.type + '/' + this.content.fileName);
+        deleteObject(desertRef).then(() => {
            this.deleted = true
         })
        
       })
     },
     deleteNews() {
-      db.ref('site/contents/' + this.type + '/' + this.content.newsName).remove()
+      remove(ref(db, 'site/contents/' + this.type + '/' + this.content.newsName))
       .then(() => {
         if(this.content.filesName){
           this.content.filesName.map((fileName) => {
-            var desertRef = storageRef.child('/site/' + this.type + '/' + fileName);
-            desertRef.delete().then(() => {
+            var desertRef = storageChild(storageRef, '/site/' + this.type + '/' + fileName);
+            deleteObject(desertRef).then(() => {
               this.deleted = true
             })
           })

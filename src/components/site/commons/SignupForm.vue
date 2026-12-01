@@ -102,8 +102,9 @@
 </template>
 
 <script>
-import firebase from "firebase/compat/app"
-import { db } from '../../../config/db'
+import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth'
+import { ref, set } from 'firebase/database'
+import { db, auth } from '../../../config/db'
 
 export default {
   data() {
@@ -125,11 +126,9 @@ export default {
   methods: {
     submit() {
       if(this.form.password.length >= 6) {
-        firebase
-        .auth()
-        .createUserWithEmailAndPassword(this.form.email, this.form.password)
+        createUserWithEmailAndPassword(auth, this.form.email, this.form.password)
         .then((user) => {
-          db.ref('site/users/' + user.user.uid).set({
+          set(ref(db, 'site/users/' + user.user.uid), {
             firstName: this.form.firstName,
             lastName: this.form.lastName,
             email: this.form.email,
@@ -138,8 +137,8 @@ export default {
             city: this.form.city,
             hasAccess: false
           }).then(() => {
-            const user = firebase.auth().currentUser;
-            user.sendEmailVerification().then(() => {
+            const user = auth.currentUser;
+            sendEmailVerification(user).then(() => {
               this.$router.push({ name: 'espaceAdherent' }).catch(() => {})
             })
           })

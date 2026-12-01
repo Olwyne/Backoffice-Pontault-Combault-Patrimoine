@@ -12,7 +12,8 @@
 </template>
 
 <script>
-import firebase from "firebase/compat/app"
+import { sendEmailVerification, applyActionCode } from 'firebase/auth'
+import { auth } from '../../../config/db'
 
 export default {
   data() {
@@ -24,14 +25,14 @@ export default {
   },
   methods: {
     resendVerificationEmail() {
-      const user = firebase.auth().currentUser;
-      user.sendEmailVerification().then(() => {
+      const user = auth.currentUser;
+      sendEmailVerification(user).then(() => {
         this.resend = true
         this.$router.push({ name: 'espaceAdherent' }).catch(() => {})
       })
     },
     handleVerifyEmail(auth, actionCode) {
-      auth.applyActionCode(actionCode).then(() => {
+      applyActionCode(auth, actionCode).then(() => {
         this.$router.push({ name: 'espaceAdherent' }).catch(() => {})
       }).catch(() => {
       })

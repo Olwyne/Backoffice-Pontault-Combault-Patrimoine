@@ -1,5 +1,5 @@
 <template>
-    <div class="formAddLocation form-group">
+    <div class="formAddLocation mb-3">
         <div @click="setActivePageBackoffice('ListeBackoffice')" class="backIcon" style="cursor: pointer;"><img src="../../../img/back-blue.svg" /> Retour </div>
         <h1>Ajout d'un lieu</h1>
         <form id="addLocation" novalidate="true">
@@ -11,33 +11,33 @@
                 </ul>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="nameLocation">Nom du lieu</label>
                 <input id="nameLocation" v-model="nameLocation" type="text" name="nameLocation" class="form-control">
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="addressLocation">Adresse du lieu</label>
                 <input id="addressLocation" v-model="addressLocation" type="addressLocation" name="addressLocation" class="form-control">
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="categories">Catégorie du lieu</label>
-                <select id="categoryLocation" v-model="categoryLocation" name="categoryLocation" class="form-control">
+                <select id="categoryLocation" v-model="categoryLocation" name="categoryLocation" class="form-select">
                     <option v-for="category in categories" v-bind:key="category" v-bind:value="category">
                         {{category}}
                     </option>
                 </select>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="addressLocation">Description</label>
                 <RichEditorText :description="description"></RichEditorText>
             </div>
 
             <label for="GPScoordinates">Coordonnées GPS</label>
             <div class="alert alert-blue" role="alert">Veillez à ce que  les coordonnées GPS ne soient pas les mêmes qu'un lieu déjà enregistré.</div>
-            <div class="form-group row">
+            <div class="mb-3 row">
                 <div class="col">
                     <label for="latitudeLocation">Latitude</label>
                     <div class="alert alert-blue" role="alert">Veillez à respecter ce format : 48.8006127</div>
@@ -50,7 +50,7 @@
                 </div>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="photos">Photo</label>
                 <div class="alert alert-blue" role="alert">Veillez à ce que la taille des photos soit adaptée au web pour qu'elles se chargent rapidement lors de la consultation de l'application. La photo doit avoir au maximum une résolution de 1920px * 1080px et ne doit pas excéder 1MB. Vous pouvez utiliser des sites comme <a href="https://www.iloveimg.com/fr/compresser-image">iloveimg.com</a> qui permettent d'optimiser les images pour le web.</div>
                 <input type="file" id="photos" name="photos" accept="image/png, image/jpeg" @change="processFile($event)">
@@ -59,7 +59,7 @@
                 </div>
             </div>
 
-            <div @click="checkForm" class="btn btn-primary form-group">Ajouter le lieu</div>
+            <div @click="checkForm" class="btn btn-primary mb-3">Ajouter le lieu</div>
             <div class="progress">
                 <progress id="uploader" value="0" max="100">0%</progress>
             </div>
@@ -68,9 +68,11 @@
 </template>
 
 <script>
-import { db,storageRef,storage, firebase } from '../../../config/db'
+import { get, query, ref, orderByKey, update } from 'firebase/database'
+import { db } from '../../../config/db'
 import RichEditorText from './RichEditorText'
-import {mapActions, mapGetters} from 'vuex'
+import { mapActions } from 'pinia'
+import { useStore } from '../../../store/store'
 
 
 export default {
@@ -99,7 +101,7 @@ export default {
       this.readID()
     },
     methods:{
-      ... mapActions([
+      ...mapActions(useStore, [
                 'setActivePageBackoffice',
         ]),
         processFile(event) {
@@ -142,8 +144,7 @@ export default {
         }, 
         readCategory(){
             let self=this
-            var query =  db.ref('app/categories/').orderByKey();
-            query.once("value").then(function(snapshot) {
+            get(query(ref(db, 'app/categories/'), orderByKey())).then(function(snapshot) {
                 snapshot.forEach(function(childSnapshot) {
                     self.categories.push(childSnapshot.val());
                 });
@@ -151,8 +152,7 @@ export default {
         },
         readID(){
             let self=this
-            var query =  db.ref('app/locations/').orderByKey();
-            query.once("value").then(function(snapshot) {
+            get(query(ref(db, 'app/locations/'), orderByKey())).then(function(snapshot) {
                 snapshot.forEach(function(childSnapshot) {
                     childSnapshot.forEach(function(child) {
                         if(child.key=="id" && child.val()>self.maxID){
@@ -208,11 +208,11 @@ export default {
                 };
                 var updates = {};
                 updates[self.nameLocation] = postData;
-                db.ref('app/locations').update(updates);
+                update(ref(db, 'app/locations'), updates);
                 var data={
                     locations : date
                 }
-                db.ref('app/lastUpdates').update(data);
+                update(ref(db, 'app/lastUpdates'), data);
                 self.setActivePageBackoffice('ListeBackoffice')
             }
             e.preventDefault();

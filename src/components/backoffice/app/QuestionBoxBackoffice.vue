@@ -24,7 +24,9 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from 'vuex'
+import { mapActions } from 'pinia'
+import { useStore } from '../../../store/store'
+import { get, query, ref, orderByKey, update, remove } from 'firebase/database'
 import { db } from '../../../config/db'
 
 
@@ -41,7 +43,7 @@ import { db } from '../../../config/db'
             }
         },
         methods: {
-            ... mapActions([
+            ...mapActions(useStore, [
                 'deleteBackofficeQuestion',
                 'setActivePageBackoffice',
                 'setBackofficeQuestion'
@@ -49,17 +51,16 @@ import { db } from '../../../config/db'
             removeQuestion(name) {
                 this.deleteBackofficeQuestion(this.question)
                  
-                db.ref('app/questions/'+name).remove();
+                remove(ref(db, 'app/questions/'+name));
                 let date=new Date().toLocaleString()
                 var data={
                     walks : date
                 }
-                db.ref('app/lastUpdates').update(data);
+                update(ref(db, 'app/lastUpdates'), data);
             },
             readLocations() {
                 let self=this
-                var query =  db.ref('app/locations/').orderByKey();
-                query.once("value")
+                get(query(ref(db, 'app/locations/'), orderByKey()))
                 .then(function(snapshot) {
                     snapshot.forEach(function(childSnapshot) {
                         if(childSnapshot.key==self.question.location){

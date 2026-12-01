@@ -1,6 +1,6 @@
 <template>
   <div class="baladeMap">
-                <l-map id="vuemap" :zoom="zoom" :center="center">
+                <l-map id="vuemap" :style="{ height: '55vh' }" :zoom="zoom" :center="center">
                     <l-tile-layer :url="url"></l-tile-layer>
                     <l-polyline :lat-lngs="polyline.latlngs"
                                 :color="polyline.color" />
@@ -19,12 +19,12 @@
 
 
 <script>
+  import { get, query, ref, orderByKey } from 'firebase/database'
   import { db } from '../../../config/db'
 import { categoryMarker } from '../../../config/markers'
-  import {LMap, LTileLayer, LMarker, LPolyline, LControl} from 'vue2-leaflet'
+  import {LMap, LTileLayer, LMarker, LPolyline, LControl} from '@vue-leaflet/vue-leaflet'
   import MarkerPopup from "./MarkerPopup";
   import { latLng } from "leaflet";
-    import {mapActions, mapGetters} from 'vuex'
 
   export default {
     name: 'Map',
@@ -49,14 +49,15 @@ import { categoryMarker } from '../../../config/markers'
       };
     },
     watch:{
-      newcoords:function(){
+      // deep: Vue 3 no longer triggers array watchers on push
+      newcoords:{ deep: true, handler: function(){
         this.polyline.latlngs=this.newcoords
-      }, 
-     locations:function(){
+      }},
+     locations:{ deep: true, handler: function(){
 
         this.walk=this.locations
         this.addMarkerLocation()
-     }
+     }}
       
     }, 
     components: {
@@ -69,10 +70,6 @@ import { categoryMarker } from '../../../config/markers'
       
     },
     methods: {
-        ... mapActions([
-            'setActiveLocation',
-            'setActivePage'
-        ]),
         setLocations(){
              this.locations.forEach(function(childSnapshot) {
                 let self=this
@@ -107,8 +104,7 @@ import { categoryMarker } from '../../../config/markers'
         addMarkerLocation() {
             let self = this
             self.markerList.splice(0,self.markerList.length)
-            var query = db.ref('app/locations/').orderByKey();
-            query.once("value")
+            get(query(ref(db, 'app/locations/'), orderByKey()))
                 .then(function (snapshot) {
                     snapshot.forEach(function (childSnapshot) {
                         var name = (childSnapshot.val());
@@ -129,8 +125,7 @@ import { categoryMarker } from '../../../config/markers'
         },
         addWalk() {
             let self = this
-            var query = db.ref('app/walks/').orderByKey();
-            query.once("value").then(function (snapshot) {
+            get(query(ref(db, 'app/walks/'), orderByKey())).then(function (snapshot) {
                 snapshot.forEach(function (childSnapshot) {
                     var name = (childSnapshot.val());
                     if (name.name == self.walk.name) {
@@ -163,12 +158,6 @@ import { categoryMarker } from '../../../config/markers'
         this.walk=this.locations
         //this.trackPosition()
      
-    },
-    computed:{
-        ... mapGetters([
-            'getActivePage',
-            'getActiveWalk'
-        ]),
     },
   };
 

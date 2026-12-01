@@ -81,6 +81,9 @@
 </template>
 
 <script>
+import { pushWithProps } from '../../router/index'
+import { ref, update } from 'firebase/database'
+import { uploadBytes, getDownloadURL, ref as storageChild } from 'firebase/storage'
 import { db, storageRef } from '../../config/db'
 import defaultImage from '../../img/site/whoarewe.jpg'
 
@@ -102,14 +105,14 @@ export default {
       saving: false
     };
   },
-  beforeDestroy() {
+  beforeUnmount() {
     if (this.imagePreview) URL.revokeObjectURL(this.imagePreview)
   },
   components: {
   },
   methods: {
     returnToSelection() {
-      this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
+      pushWithProps("BackofficeSite", { previousTab: 'handleContents' })
     },
     pickImage(event) {
       const file = event.target.files[0]
@@ -127,22 +130,22 @@ export default {
     },
     async uploadImage() {
       const ext = this.imageFile.type === 'image/png' ? 'png' : 'jpg'
-      const ref = storageRef.child('site/home/whoarewe-' + Date.now() + '.' + ext)
-      await ref.put(this.imageFile, { contentType: this.imageFile.type })
-      return ref.getDownloadURL()
+      const imageRef = storageChild(storageRef, 'site/home/whoarewe-' + Date.now() + '.' + ext)
+      await uploadBytes(imageRef, this.imageFile, { contentType: this.imageFile.type })
+      return getDownloadURL(imageRef)
     },
     async submit(){
       this.saving = true
       try {
-        const update = {
+        const changes = {
           title: this.form.title,
           subtitle: this.form.subtitle,
           content: this.form.content,
           video: this.form.video
         }
-        if (this.imageFile) update.image = await this.uploadImage()
-        await db.ref('site/contents/' + this.type + '/' + this.subtype).update(update)
-        this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
+        if (this.imageFile) changes.image = await this.uploadImage()
+        await update(ref(db, 'site/contents/' + this.type + '/' + this.subtype), changes)
+        pushWithProps("BackofficeSite", { previousTab: 'handleContents' })
       } catch (e) {
         console.error(e)
         alert("L'enregistrement a échoué, rien n'a été modifié. Réessayez plus tard.")

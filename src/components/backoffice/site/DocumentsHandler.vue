@@ -8,6 +8,7 @@
 </template>
 
 <script>
+import { get, ref } from 'firebase/database'
 import { db } from '../../../config/db'
 import DocumentsSection from './DocumentsSection'
 export default {
@@ -22,7 +23,7 @@ export default {
   methods: {
   },
   created() {
-    db.ref('site/documents/').once('value').then((snapshot) => {
+    get(ref(db, 'site/documents/')).then((snapshot) => {
       this.documents = snapshot.val() ? snapshot.val() : {}
     });
 

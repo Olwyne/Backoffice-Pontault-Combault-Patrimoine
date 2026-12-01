@@ -14,6 +14,7 @@
 </template>
 
 <script>
+import { get, ref } from 'firebase/database'
 import { db } from '../../config/db'
 import Header from '../../components/site/commons/Header'
 import NewsContainer from '../../components/site/news/NewsContainer'
@@ -32,7 +33,7 @@ export default {
   methods: {
   },
   created(){
-     db.ref('site/contents/news').once('value').then((snapshot) => {
+     get(ref(db, 'site/contents/news')).then((snapshot) => {
       const datas = {
         ...snapshot.val()
       }

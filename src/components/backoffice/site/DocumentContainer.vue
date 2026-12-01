@@ -11,6 +11,8 @@
 </template>
 
 <script>
+import { ref, remove } from 'firebase/database'
+import { deleteObject, ref as storageChild } from 'firebase/storage'
 import { db, storageRef } from '../../../config/db'
 export default {
   props:['document', 'documentName', 'type'],
@@ -26,10 +28,10 @@ export default {
       window.open(this.document.file, '_blank');
     },
     deleteDocument() {
-      db.ref('site/documents/' + this.type + '/' + this.documentName).remove()
+      remove(ref(db, 'site/documents/' + this.type + '/' + this.documentName))
       .then(() => {
-        var desertRef = storageRef.child('site/adherents/' + this.type + '/' + this.document.fileName);
-        desertRef.delete().then(() => {
+        var desertRef = storageChild(storageRef, 'site/adherents/' + this.type + '/' + this.document.fileName);
+        deleteObject(desertRef).then(() => {
            this.deleted = true
         })
        

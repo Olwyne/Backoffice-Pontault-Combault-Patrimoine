@@ -1,5 +1,5 @@
 // Marker icons are served locally: the old Firebase Storage URLs are dead (Spark plan, HTTP 402).
-const base = process.env.BASE_URL + 'markers/'
+const base = import.meta.env.BASE_URL + 'markers/'
 
 const categories = {
   Histoire: { icon: base + 'histoire.svg', color: '#741d89' },

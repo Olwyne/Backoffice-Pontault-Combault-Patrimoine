@@ -10,16 +10,16 @@
                 </ul>
             </p>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="locations">Lieux</label>
-                <select id="choiceLocationDelete" v-model="choiceLocationDelete" name="choiceLocationDelete0 "  class="form-control">
+                <select id="choiceLocationDelete" v-model="choiceLocationDelete" name="choiceLocationDelete0 "  class="form-select">
                     <option v-for="location in locations" v-bind:key="location" v-bind:value="location">
                         {{location}}
                     </option>
                 </select>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <input type="submit" value="Supprimer" class="btn btn-primary ">
             </div>
         </form>
@@ -27,6 +27,7 @@
 </template>
 
 <script>
+import { get, query, ref, orderByKey, remove } from 'firebase/database'
 import { db } from '../../../config/db'
 
 export default {
@@ -43,14 +44,13 @@ export default {
     },
     methods:{
         checkFormDelete(){
-            db.ref('app/locations/'+this.choiceLocationDelete).remove().then(() => {
+            remove(ref(db, 'app/locations/'+this.choiceLocationDelete)).then(() => {
 
             })
         },
         readLocation(){
             let self=this
-            var query =  db.ref('app/locations/').orderByKey();
-            query.once("value")
+            get(query(ref(db, 'app/locations/'), orderByKey()))
             .then(function(snapshot) {
                 snapshot.forEach(function(childSnapshot) {
                     self.locations.push(childSnapshot.key);

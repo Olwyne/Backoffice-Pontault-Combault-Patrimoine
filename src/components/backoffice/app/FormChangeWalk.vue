@@ -9,16 +9,16 @@
                     <li v-for="error in errors" v-bind:key="error">{{ error }}</li>
                 </ul>
             </p>
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="locations">Lieux à ajouter</label>
                 <div class="alert alert-blue" role="alert">Ajoutez un par un les lieux figurant sur le parcours. Les lieux apparaîtront dans l'ordre dans lequel vous les avez ajoutés.</div>
-                <select v-if="locations.length" multiple id="choiceLocationAddWalk" v-model="choiceLocationAddWalk" name="choiceLocationAddWalk" class="form-control">
+                <select v-if="locations.length" multiple id="choiceLocationAddWalk" v-model="choiceLocationAddWalk" name="choiceLocationAddWalk" class="form-select">
                     <option v-for="location in locations" v-bind:key="location">
                         {{location}}
                     </option>
                 </select>
             </div>
-            <div @click="checkFormAddWalk" class="form-group btn btn-primary ">Ajouter le lieu à la balade</div>
+            <div @click="checkFormAddWalk" class="mb-3 btn btn-primary ">Ajouter le lieu à la balade</div>
         </form>
 
         <form id="addWalk" @submit="checkForm" novalidate="true">
@@ -31,21 +31,21 @@
                 </ul>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="nameWalk">Nom de la balade</label>
                 <input id="nameWalk" v-model="nameWalk" type="text" name="nameWalk" class="form-control">
             </div>
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="duration">Durée de la balade</label>
                 <div class="alert alert-blue" role="alert">Veuillez respecter le format suivant : 2h30</div>
                 <input id="duration" v-model="duration" type="text" name="duration" class="form-control">
             </div>
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="distance">Distance de la balade</label>
                 <div class="alert alert-blue" role="alert">Veuillez respecter le format suivant : 1km</div>
                 <input id="distance" v-model="distance" type="text" name="distance" class="form-control">
             </div>
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="photos">Photo principale</label>
                 <div class="alert alert-blue" role="alert">Veillez à ce que la taille des photos soit adaptée au web pour qu'elles se chargent rapidement lors de la consultation de l'application. La photo doit avoir au maximum une résolution de 1920px * 1080px et ne doit pas excéder 1MB. Vous pouvez utiliser des sites comme <a href="https://www.iloveimg.com/fr/compresser-image">iloveimg.com</a> qui permettent d'optimiser les images pour le web.</div>
                 <input type="file" id="photos" name="photos" accept="image/png, image/jpeg" @change="processFile($event)">
@@ -53,25 +53,25 @@
                     <img id="imgp"  src="" />
                 </div>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="addressLocation">Description</label>
                 <RichEditorText :description="description"></RichEditorText>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label>Tracé</label>
                 <div class="alert alert-blue" role="alert">
                     Veuillez importer un fichier d'extension .geojson. Si vous travaillez avec un site comme calculitineraires.fr, téléchargez d'abord le tracé en GPX (format des traces GPS) et convertissez-le en .geojson sur
                     <a href="https://mygeodata.cloud/">mygeodata.cloud</a>. <b>Attention</b> ce site ne permet que 3 conversions par mois et par adresse IP.
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <input type="file" id="coord" name="coord" accept="json" @change="loadTextFromFile">
                 </div>
                 <myMap :newcoords="polyline.latlngs" :locations="locationsWalk"></myMap>
             </div>
 
-            <div class="form-group">
-                <div @click="checkForm" class="form-group btn btn-primary ">Modifier la balade</div>
+            <div class="mb-3">
+                <div @click="checkForm" class="mb-3 btn btn-primary ">Modifier la balade</div>
             </div>
             <div class="progress">
                 <progress id="uploader" value="0" max="100">0%</progress>
@@ -81,10 +81,12 @@
 </template>
 
 <script>
-import { db,storageRef,storage, firebase  } from '../../../config/db'
+import { get, query, ref, orderByKey, update, remove } from 'firebase/database'
+import { db } from '../../../config/db'
 import RichEditorText from './RichEditorText'
 import myMap from './map'
-import {mapActions, mapGetters} from 'vuex'
+import { mapActions, mapState } from 'pinia'
+import { useStore } from '../../../store/store'
 
 export default {
   components: {
@@ -128,12 +130,12 @@ export default {
       this.id=this.walk.id
   },
   computed:{
-            ... mapGetters([
+            ...mapState(useStore, [
                 'getBackofficeWalk',
             ]),
         },
   methods:{
-        ... mapActions([
+        ...mapActions(useStore, [
                     'setActivePageBackoffice',
             ]),
         loadTextFromFile(ev) {
@@ -201,8 +203,7 @@ export default {
         },
         readLocation(){
             let self=this
-            var query =  db.ref('app/locations/').orderByKey();
-            query.once("value").then(function(snapshot) {
+            get(query(ref(db, 'app/locations/'), orderByKey())).then(function(snapshot) {
                 snapshot.forEach(function(childSnapshot) {
                     self.locations.push(childSnapshot.key);
                 });
@@ -210,8 +211,7 @@ export default {
         },
         readCategory(){
             let self=this
-            var query =  db.ref('app/categories/').orderByKey();
-            query.once("value").then(function(snapshot) {
+            get(query(ref(db, 'app/categories/'), orderByKey())).then(function(snapshot) {
                 snapshot.forEach(function(childSnapshot) {
                     self.categories.push(childSnapshot.val());
                 });
@@ -261,11 +261,11 @@ export default {
                         };
                         var updates = {};
                         updates[self.nameWalk] = postData;
-                        db.ref('app/walks').update(updates);
+                        update(ref(db, 'app/walks'), updates);
                         self.setActivePageBackoffice('ListeBackoffice')
                     }
                     else{
-                        db.ref('app/walks/'+this.walk.name).remove().then(() => {
+                        remove(ref(db, 'app/walks/'+this.walk.name)).then(() => {
                             
                             let date=new Date().toLocaleString()
                             var postData = {
@@ -281,7 +281,7 @@ export default {
                             };
                             var updates = {};
                             updates[self.nameWalk] = postData;
-                            db.ref('app/walks').update(updates);
+                            update(ref(db, 'app/walks'), updates);
                             self.setActivePageBackoffice('ListeBackoffice')
                         });
                     }
@@ -302,15 +302,15 @@ export default {
                         };
                         let updates = {};
                         updates[self.nameWalk] = postData;
-                        db.ref('app/walks').update(updates);
+                        update(ref(db, 'app/walks'), updates);
                         var data={
                             walks : date
                         }
-                        db.ref('app/lastUpdates').update(data);
+                        update(ref(db, 'app/lastUpdates'), data);
                         self.setActivePageBackoffice('ListeBackoffice')
                     }
                     else{
-                        db.ref('app/walks/'+this.walk.name).remove().then(() => {
+                        remove(ref(db, 'app/walks/'+this.walk.name)).then(() => {
                             let date=new Date().toLocaleString()
                             var postData = {
                                 name: self.nameWalk,
@@ -325,11 +325,11 @@ export default {
                             };
                             var updates = {};
                             updates[self.nameWalk] = postData;
-                            db.ref('app/walks').update(updates);
+                            update(ref(db, 'app/walks'), updates);
                             var data={
                                 walks : date
                             }
-                            db.ref('app/lastUpdates').update(data);
+                            update(ref(db, 'app/lastUpdates'), data);
                             self.setActivePageBackoffice('ListeBackoffice')
                         })
                     }

@@ -38,6 +38,9 @@
 </template>
 
 <script>
+import { pushWithProps } from '../../router/index'
+import { ref, set } from 'firebase/database'
+import { uploadBytesResumable, getDownloadURL, ref as storageChild } from 'firebase/storage'
 import { db, storageRef } from '../../config/db'
 export default {
   props:['content', 'type', 'subtype'],
@@ -57,7 +60,7 @@ export default {
   },
   methods: {
     returnToSelection() {
-      this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
+      pushWithProps("BackofficeSite", { previousTab: 'handleContents' })
     },
     addFile(event) {
       this.form.file = event.target.files[0]
@@ -65,36 +68,36 @@ export default {
     submit(){
       if(this.form.file && this.content.type !== 'adhesionWeb') {
         const path = '/site/' + this.type + '/' + this.form.type
-        let uploadTask = storageRef.child(path).put(this.form.file, {contentType: this.form.file.type })
+        let uploadTask = uploadBytesResumable(storageChild(storageRef, path), this.form.file, {contentType: this.form.file.type })
         
         uploadTask.on('state_changed', (snapshot) => {
           var progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
           this.upload = progress
         }, () => {}, () => {
-          uploadTask.snapshot.ref.getDownloadURL().then((downloadURL) => {
-            db.ref('site/contents/' + this.type + '/' + this.form.type).set({
+          getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+            set(ref(db, 'site/contents/' + this.type + '/' + this.form.type), {
               fileName: this.form.fileName,
               file: downloadURL,
               type: this.form.type
             }).then(() => {
-              this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
+              pushWithProps("BackofficeSite", { previousTab: 'handleContents' })
             })
           })
           /*
           .then(()=> {
-              db.ref('site/contents/' + this.type + '/' + this.form.type).remove()
+              remove(ref(db, 'site/contents/' + this.type + '/' + this.form.type))
             }).
           */
         })
       }
       else {
         console.log(this.form.file)
-        db.ref('site/contents/' + this.type + '/' + this.form.type).set({
+        set(ref(db, 'site/contents/' + this.type + '/' + this.form.type), {
             fileName: this.form.fileName,
             file: this.form.file,
             type: this.form.type
           }).then(() => {
-            this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
+            pushWithProps("BackofficeSite", { previousTab: 'handleContents' })
           })
       }
     }
