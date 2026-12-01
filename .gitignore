@@ -19,3 +19,7 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Firebase emulators (local data, may contain test accounts)
+emulator-data/
+*-debug.log

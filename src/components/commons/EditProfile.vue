@@ -124,7 +124,7 @@
 </template>
 
 <script>
-import firebase from "firebase"
+import firebase from "firebase/compat/app"
 import userStore from "../../store/userStore";
 import { db } from '../../config/db'
 import NavBar from './NavBar'

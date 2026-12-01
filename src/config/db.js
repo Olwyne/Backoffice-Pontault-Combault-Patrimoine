@@ -1,7 +1,8 @@
 // Get a RTDB instance
-import firebase from 'firebase/app'
-import 'firebase/database'
-import 'firebase/storage'
+import firebase from 'firebase/compat/app'
+import 'firebase/compat/database'
+import 'firebase/compat/storage'
+import 'firebase/compat/auth'
 
 
 export const db = firebase
@@ -18,6 +19,13 @@ export const fire=firebase;
 
 // Get a reference to the storage service, which is used to create references in your storage bucket
 export var storage = firebase.storage();
+
+// Local dev (docker compose): talk to the Firebase emulators instead of prod
+if (process.env.VUE_APP_USE_EMULATORS === 'true') {
+  db.useEmulator('localhost', 9010);
+  storage.useEmulator('localhost', 9209);
+  firebase.auth().useEmulator('http://localhost:9109');
+}
 
 // Create a storage reference from our storage service
 export var storageRef = storage.ref();

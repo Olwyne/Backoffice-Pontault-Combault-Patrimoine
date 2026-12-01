@@ -102,7 +102,7 @@
 </template>
 
 <script>
-import firebase from "firebase"
+import firebase from "firebase/compat/app"
 import { db } from '../../../config/db'
 
 export default {
