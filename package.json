@@ -2,71 +2,38 @@
   "name": "backoffice",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.15"
+  },
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "serve": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint ."
   },
   "dependencies": {
-    "bootstrap": "^4.6.2",
-    "bootstrap-vue": "^2.23.1",
-    "core-js": "^3.39.0",
+    "@tiptap/extension-image": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "@tiptap/vue-3": "^3.35.1",
+    "@vue-leaflet/vue-leaflet": "^0.10.1",
+    "bootstrap": "^5.3.9",
     "firebase": "^13.4.0",
     "leaflet": "^1.9.4",
-    "register-service-worker": "^1.7.2",
-    "tiptap": "^1.32.2",
-    "tiptap-extensions": "^1.35.2",
-    "vue": "^2.7.16",
-    "vue-router": "^3.6.5",
-    "vue2-leaflet": "^2.7.1",
-    "vuefire": "^2.2.5",
-    "vuex": "^3.6.2"
+    "pinia": "^4.1.0",
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.26.0",
-    "@babel/eslint-parser": "^7.25.9",
-    "@vue/cli-plugin-babel": "~5.0.8",
-    "@vue/cli-plugin-eslint": "~5.0.8",
-    "@vue/cli-plugin-pwa": "~5.0.8",
-    "@vue/cli-service": "~5.0.8",
-    "eslint": "^7.32.0",
-    "eslint-plugin-vue": "^7.20.0",
-    "vue-template-compiler": "^2.7.16"
+    "@eslint/js": "^10.0.1",
+    "@vitejs/plugin-vue": "^6.1.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "vite": "^8.4.0"
   },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "node": true
-    },
-    "extends": [
-      "plugin:vue/essential",
-      "eslint:recommended"
-    ],
-    "rules": {
-      "no-mixed-spaces-and-tabs": "warn",
-      "no-unused-vars": "warn",
-      "vue/no-unused-components": "warn"
-    },
-    "parserOptions": {
-      "parser": "@babel/eslint-parser",
-      "requireConfigFile": false
-    }
-  },
-  "browserslist": [
-    "> 1%",
-    "last 2 versions",
-    "not dead"
-  ],
   "overrides": {
-    "@grpc/grpc-js": "^1.13.7",
-    "cross-spawn": "^7.0.6",
-    "serialize-javascript": "^7.1.4",
-    "postcss": "^8.5.34",
-    "webpack-dev-server": "^6.1.0",
-    "uuid": "^11.1.1",
-    "workbox-webpack-plugin": "^7.4.1",
-    "workbox-build": {
-      "glob": "^14.0.6"
-    }
+    "@grpc/grpc-js": "^1.13.7"
   }
 }

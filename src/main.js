@@ -1,66 +1,58 @@
-import "./plugins/vue2-leaflet";
-import Vue from 'vue'
+// vue-leaflet sets the default marker icon URLs itself
+import "leaflet/dist/leaflet.css";
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import { onAuthStateChanged } from 'firebase/auth'
+import { ref, get } from 'firebase/database'
 import App from './App.vue'
 import router from './router/index'
-import { rtdbPlugin } from 'vuefire'
-Vue.use(rtdbPlugin)
-import { db } from './config/db'
+import { db, auth } from './config/db'
 
 /* Boostrap */
 import 'bootstrap/dist/css/bootstrap.css';
-import 'bootstrap-vue/dist/bootstrap-vue.css';
-import BootstrapVue from 'bootstrap-vue/dist/bootstrap-vue.esm';
-Vue.use(BootstrapVue)
 
 /* Stores */
-import store from "./store/store";
-import userStore from "./store/userStore";
+import { useUserStore } from "./store/userStore";
 
-/* firebase */
-import firebase from "firebase/compat/app";
-
-Vue.config.productionTip = false
+const pinia = createPinia()
+const userStore = useUserStore(pinia)
 
 let app;
 
-firebase.auth().onAuthStateChanged(user => {
+const mountApp = () => {
+  if (!app) {
+    app = createApp(App)
+    app.use(pinia)
+    app.use(router)
+    app.directive('vpshow', vpshow)
+    app.mount('#app')
+  }
+}
+
+onAuthStateChanged(auth, user => {
   if(user) {
-    db.ref('site/users/' + user.uid).once('value').then(function(snapshot) {
-      userStore.dispatch("fetchUser", snapshot.val());
-      userStore.dispatch("setIsVerified", user.emailVerified)
-      if (!app) {
-        app = new Vue({
-          router: router,
-          el:'#app',
-          store:store,
-          render: h => h(App),
-        })
-      }
+    get(ref(db, 'site/users/' + user.uid)).then(function(snapshot) {
+      userStore.fetchUser(snapshot.val());
+      userStore.setIsVerified(user.emailVerified)
+      mountApp()
     });
   }
   else {
-    if (!app) {
-      app = new Vue({
-        router: router,
-        el:'#app',
-        store:store,
-        render: h => h(App),
-      })
-    }
-  } 
+    mountApp()
+  }
 });
 
 /* DIRECTIVEs */
 
-Vue.directive('vpshow', {
+const vpshow = {
   inViewport (el) {
     var rect = el.getBoundingClientRect()
-    return !(rect.bottom < 0 || rect.right < 0 || 
+    return !(rect.bottom < 0 || rect.right < 0 ||
              rect.left > window.innerWidth ||
              rect.top > window.innerHeight)
   },
 
-  bind(el, binding) {
+  beforeMount(el, binding) {
     if(binding.value === 'left') {
       el.classList.add('lbefore-enter')
     }
@@ -69,7 +61,7 @@ Vue.directive('vpshow', {
     }
 
     el.$onScroll = function() {
-      if (binding.def.inViewport(el)) {
+      if (binding.dir.inViewport(el)) {
         if(binding.value === 'left') {
           el.classList.remove('lbefore-enter')
         }
@@ -77,19 +69,19 @@ Vue.directive('vpshow', {
           el.classList.remove('rbefore-enter')
         }
         el.classList.add('enter')
-       
-        binding.def.unbind(el, binding)        
+
+        binding.dir.unmounted(el, binding)
       }
     }
     document.addEventListener('scroll', el.$onScroll)
   },
 
-  inserted(el) {
-    el.$onScroll()  
+  mounted(el) {
+    el.$onScroll()
   },
 
-  unbind(el) {    
+  unmounted(el) {
     document.removeEventListener('scroll', el.$onScroll)
     delete el.$onScroll
-  }  
-})
+  }
+}

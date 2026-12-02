@@ -80,6 +80,9 @@
 </template>
 
 <script>
+import { pushWithProps } from '../../router/index'
+import { ref, set, remove } from 'firebase/database'
+import { uploadBytesResumable, getDownloadURL, ref as storageChild } from 'firebase/storage'
 import { db, storageRef } from '../../config/db'
 export default {
   props:['content', 'type', 'subtype'],
@@ -105,7 +108,7 @@ export default {
       window.open(url, '_blank');
     },
     returnToSelection() {
-      this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
+      pushWithProps("BackofficeSite", { previousTab: 'handleContents' })
     },
     addFiles(event) {
       this.form.files = [...event.target.files]
@@ -125,13 +128,13 @@ export default {
         const uploads = this.form.files.map(file => {
           const path = '/site/' + this.type + '/' + file.name
           this.files_name.push(file.name)
-          const uploadTask = storageRef.child(path).put(file, {contentType: file.type })
+          const uploadTask = uploadBytesResumable(storageChild(storageRef, path), file, {contentType: file.type })
           
           uploadTask.on('state_changed', snapshot => {
             this.upload = (snapshot.bytesTransferred / snapshot.totalBytes) * 100
           })
 
-          return uploadTask.snapshot.ref.getDownloadURL().then((downloadURL) => {
+          return getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
             this.files_url.push(downloadURL)
           })
         })
@@ -145,9 +148,9 @@ export default {
             files: this.files_url,
             uploadDate: new Date().getTime()
           }
-          db.ref('site/contents/' + this.type + '/' + this.content.newsName).remove()
-          db.ref('site/contents/' + this.type + '/' + this.form.newsName).set(obj).then(() => {
-            this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
+          remove(ref(db, 'site/contents/' + this.type + '/' + this.content.newsName))
+          set(ref(db, 'site/contents/' + this.type + '/' + this.form.newsName), obj).then(() => {
+            pushWithProps("BackofficeSite", { previousTab: 'handleContents' })
           })
         })
       }
@@ -160,9 +163,9 @@ export default {
             files: this.files_url,
             uploadDate: new Date().getTime()
           }
-          db.ref('site/contents/' + this.type + '/' + this.content.newsName).remove()
-          db.ref('site/contents/' + this.type + '/' + this.form.newsName).set(obj).then(() => {
-            this.$router.push({ name: "BackofficeSite", params: { previousTab: 'handleContents' }})
+          remove(ref(db, 'site/contents/' + this.type + '/' + this.content.newsName))
+          set(ref(db, 'site/contents/' + this.type + '/' + this.form.newsName), obj).then(() => {
+            pushWithProps("BackofficeSite", { previousTab: 'handleContents' })
           })
       }
     }

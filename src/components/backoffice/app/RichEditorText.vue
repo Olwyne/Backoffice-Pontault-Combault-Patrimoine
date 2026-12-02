@@ -1,56 +1,53 @@
 <template>
     <div>
-        <div class="editor">
-            <editor-menu-bar :editor="editor" v-slot="{ commands, isActive }">
+        <div class="editor" v-if="editor">
                 <div class="menubar mymenubar">
-                    <input type="file" ref="file" @change="processFile($event, commands.image)" style="display: none">
+                    <input type="file" ref="file" @change="processFile($event, src => editor.chain().focus().setImage(src).run())" style="display: none">
                     <div class="menubar__p  mymenubar__p" @click="$refs.file.click()">
                         <img src="../../../img/image.svg" />
                     </div>
-                    <div class="menubar__p mymenubar__p " :class="{ 'is-active': isActive.bold() }" @click="commands.bold">
+                    <div class="menubar__p mymenubar__p " :class="{ 'is-active': editor.isActive('bold') }" @click="editor.chain().focus().toggleBold().run()">
                         <img src="../../../img/bold.svg" />
                     </div>
-                    <div class="menubar__p  mymenubar__p" :class="{ 'is-active': isActive.italic() }" @click="commands.italic">
+                    <div class="menubar__p  mymenubar__p" :class="{ 'is-active': editor.isActive('italic') }" @click="editor.chain().focus().toggleItalic().run()">
                         <img src="../../../img/italic.svg" />
                     </div>
-                    <div class="menubar__p mymenubar__p " :class="{ 'is-active': isActive.strike() }" @click="commands.strike">
+                    <div class="menubar__p mymenubar__p " :class="{ 'is-active': editor.isActive('strike') }" @click="editor.chain().focus().toggleStrike().run()">
                         <img src="../../../img/strikethrough.svg" />
                     </div>
-                    <div class="menubar__p  mymenubar__p" :class="{ 'is-active': isActive.underline() }" @click="commands.underline">
+                    <div class="menubar__p  mymenubar__p" :class="{ 'is-active': editor.isActive('underline') }" @click="editor.chain().focus().toggleUnderline().run()">
                         <img src="../../../img/underline.svg" />
                     </div>
-                    <div class="menubar__p  mymenubar__p" :class="{ 'is-active': isActive.bullet_list() }" @click="commands.bullet_list">
+                    <div class="menubar__p  mymenubar__p" :class="{ 'is-active': editor.isActive('bulletList') }" @click="editor.chain().focus().toggleBulletList().run()">
                         <img src="../../../img/list.svg" />
                     </div>
-                    <div class="menubar__p mymenubar__p " :class="{ 'is-active': isActive.ordered_list() }" @click="commands.ordered_list">
+                    <div class="menubar__p mymenubar__p " :class="{ 'is-active': editor.isActive('orderedList') }" @click="editor.chain().focus().toggleOrderedList().run()">
                         <img src="../../../img/list-numbers.svg" />
                     </div>
-                    <div class="menubar__p  mymenubar__p" @click="commands.undo">
+                    <div class="menubar__p  mymenubar__p" @click="editor.chain().focus().undo().run()">
                         <img src="../../../img/undo.svg" />
                     </div>
-                    <div class="menubar__p  mymenubar__p" @click="commands.redo">
+                    <div class="menubar__p  mymenubar__p" @click="editor.chain().focus().redo().run()">
                         <img src="../../../img/redo.svg" />
                     </div>
                 </div>
-            </editor-menu-bar>
 
-            <editor-menu-bubble class="menububble" :editor="editor" @hide="hideLinkMenu" v-slot="{ commands, isActive, getMarkAttrs, menu }">
-              <div class="menububble" :class="{ 'is-active': menu.isActive }" :style="`left: ${menu.left}px; bottom: ${menu.bottom}px;`">
+              <!-- static link bar, like the tiptap v1 menu bubble without positioning CSS -->
+              <div class="menububble" ref="bubble" :class="{ 'is-active': menuIsActive }">
 
-                <form class="menububble__form" v-if="linkMenuIsActive" @submit.prevent="setLinkUrl(commands.link, linkUrl)">
+                <form class="menububble__form" v-if="linkMenuIsActive" @submit.prevent="setLinkUrl(linkUrl)">
                 <input class="menububble__input" type="text" v-model="linkUrl" placeholder="https://" ref="linkInput" @keydown.esc="hideLinkMenu"/>
-                <div class="menububble__button" @click="setLinkUrl(commands.link, null)" type="button">
+                <div class="menububble__button" @click="setLinkUrl(null)" type="button">
                 </div>
                 </form>
 
                 <template v-else>
-                    <div class="menububble__button" @click="showLinkMenu(getMarkAttrs('link'))" :class="{ 'is-active': isActive.link() }">
-                        <span><img src="../../../img/link.svg" />{{ isActive.link() ? 'Update Link' : 'Add Link'}}</span>
+                    <div class="menububble__button" @click="showLinkMenu(editor.getAttributes('link'))" :class="{ 'is-active': editor.isActive('link') }">
+                        <span><img src="../../../img/link.svg" />{{ editor.isActive('link') ? 'Update Link' : 'Add Link'}}</span>
                     </div>
                 </template>
 
             </div>
-         </editor-menu-bubble>
             <div class="alert alert-blue" role="alert">Pour ajouter un lien, écrivez le texte qui va comporter le lien, surlignez-le et remplissez le champs ci-dessus par le lien à insérer.</div>
 
 
@@ -61,110 +58,70 @@
 </template>
 
 <script>
-    import { Editor, EditorContent, EditorMenuBar, EditorMenuBubble  } from 'tiptap'
-    import {
-        Blockquote,
-        CodeBlock,
-        HardBreak,
-        Heading,
-        HorizontalRule,
-        OrderedList,
-        BulletList,
-        ListItem,
-        TodoItem,
-        TodoList,
-        Bold,
-        Code,
-        Italic,
-        Link,
-        Strike,
-        Underline,
-        History,
-        Image
+    import { Editor, EditorContent } from '@tiptap/vue-3'
+    import StarterKit from '@tiptap/starter-kit'
+    import Image from '@tiptap/extension-image'
 
-    } from 'tiptap-extensions'
-    import {storageRef} from '../../../config/db'
-
+    // window.Image is shadowed by the tiptap extension import
+    const HtmlImage = window.Image
 
     export default {
         components: {
             EditorContent,
-            EditorMenuBar,
-            EditorMenuBubble,
-
         },
         props:["description"],
         data() {
             return {
                 linkUrl: null,
                 linkMenuIsActive: false,
-                editor: new Editor({
-                    extensions: [
-                        new Blockquote(),
-                        new BulletList(),
-                        new CodeBlock(),
-                        new HardBreak(),
-                        new Heading({ levels: [1, 2, 3] }),
-                        new HorizontalRule(),
-                        new ListItem(),
-                        new OrderedList(),
-                        new TodoItem(),
-                        new TodoList(),
-                        new Link(),
-                        new Bold(),
-                        new Code(),
-                        new Italic(),
-                        new Strike(),
-                        new Underline(),
-                        new History(),
-                        new Image(),
-
-                    ],
-                    onUpdate: ({ getHTML }) => {
-                        this.html = getHTML()
-                        this.$parent.description = this.html;
-                       
-                    },
-                }),
+                menuIsActive: false,
+                editor: null,
                 html: null,
             }
         },
         mounted:function() {
+            this.editor = new Editor({
+                extensions: [
+                    // keep the tiptap v1 schema and HTML output
+                    StarterKit.configure({
+                        heading: { levels: [1, 2, 3] },
+                        link: { autolink: false, HTMLAttributes: { target: null } },
+                        trailingNode: false,
+                    }),
+                    Image.configure({ inline: true, allowBase64: true }),
+                ],
+                onUpdate: ({ editor }) => {
+                    this.html = editor.getHTML()
+                    this.$parent.description = this.html;
+                },
+                onSelectionUpdate: ({ editor }) => {
+                    this.setMenuActive(!editor.state.selection.empty)
+                },
+                onBlur: ({ event }) => {
+                    if (!event.relatedTarget || !this.$refs.bubble || !this.$refs.bubble.contains(event.relatedTarget)) this.setMenuActive(false)
+                },
+            })
             this.$nextTick(()=>{
-            
-            this.editor.setContent(this.description)
-        })
-          
-        }, 
+                this.editor.commands.setContent(this.description, { emitUpdate: false })
+            })
+        },
+        beforeUnmount() {
+            this.editor.destroy()
+        },
          methods: {
-            // processFile(event, command) {
-            //     let self = this
-            //     self.photos = event.target.files[0]
-            //     let uploadTask = storageRef.child('app/images/' + self.photos.name).put(self.photos);
-            //     uploadTask.on('state_changed', function (snapshot) {
-            //         var progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            //         uploader.value = progress;
-            //     }, function (error) {
-            //     }, function () {
-            //         uploadTask.snapshot.ref.getDownloadURL().then(function (downloadURL) {
-            //             self.url = downloadURL;
-            //             const src = self.url
-            //             if (src !== null) {
-            //                 command({ src })
-            //             }
-            //         });
-            //     });
-            // },
+             setMenuActive(active) {
+                if (this.menuIsActive && !active) this.hideLinkMenu()
+                this.menuIsActive = active
+             },
              processFile(event, command) {
             var files   = event.target.files[0];
-           
+
             if (files) {
                 if ( /\.(jpe?g|png|gif)$/i.test(files.name) && files.size < 1024 * 1024 ) {
-                    var reader = new FileReader(); 
-                    let self= this;
-                    var promise = new Promise(function(resolve, reject) {
+                    var reader = new FileReader();
+                    var promise = new Promise(function() {
                         reader.addEventListener("load", function(){
-                            var test = new Image();
+                            var test = new HtmlImage();
                             test.src = this.result;
                             var height = this.height;
                             var width = this.width;
@@ -174,24 +131,24 @@
                             else{
                                 const src = test.src
                                     command({ src })
-                                
+
                             }
 
-                            
+
                         }, true);
                         reader.readAsDataURL(files);
                     });
                     promise.then(function(event) {
 
                         command({ event })
-                    })  
+                    })
                 }
                 else{
                      alert("Mauvais format ou la taille du fichier est supérieur à 1 MB")
                  }
             }
-            
-        }, 
+
+        },
             showLinkMenu(attrs) {
                 this.linkUrl = attrs.href
                 this.linkMenuIsActive = true
@@ -203,16 +160,18 @@
                 this.linkUrl = null
                 this.linkMenuIsActive = false
             },
-            setLinkUrl(command, url) {
-                command({ href: url })
+            setLinkUrl(url) {
+                const chain = this.editor.chain().focus().extendMarkRange('link')
+                if (url) chain.setLink({ href: url }).run()
+                else chain.unsetLink().run()
                 this.hideLinkMenu()
             },
             setContent() {
                 let self=this
-                this.editor.setContent(
-                    self.description
+                this.editor.commands.setContent(
+                    self.description, { emitUpdate: false }
                   )
-                this.editor.focus()
+                this.editor.commands.focus()
             },
         },
     }

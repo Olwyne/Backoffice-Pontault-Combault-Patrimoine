@@ -10,14 +10,15 @@
 </template>
 
 <script>
-import firebase from "firebase/compat/app"
+import { applyActionCode } from 'firebase/auth'
+import { auth } from '../../config/db'
 import Header from "../../components/site/commons/Header"
 import NavBar from "../../components/commons/NavBar"
 import Footer from "../../components/site/commons/Footer"
 import VerifiedMailNeeded from "../../components/site/adherent_space/VerifiedMailNeeded"
 import AccessNeeded from "../../components/site/adherent_space/AccessNeeded"
 import AdherentDocuments from "../../components/site/adherent_space/AdherentDocuments"
-import userStore from "../../store/userStore";
+import { useUserStore } from "../../store/userStore";
 
 export default {
   data() {
@@ -34,17 +35,17 @@ export default {
   },
   methods: {
     handleVerifyEmail(auth, actionCode) {
-      auth.applyActionCode(actionCode).then(() => {
+      applyActionCode(auth, actionCode).then(() => {
         this.$router.push({ name: 'espaceAdherent' }).catch(() => {})
       }).catch(() => {})
     }
   },
   computed: {
     user() {
-      return userStore.getters.user
+      return useUserStore().user
     },
     userName() {
-      return userStore.getters.userName
+      return useUserStore().userName
     }
   },
   created() {
@@ -52,7 +53,6 @@ export default {
     const mode = urlParams.get('mode');
     const actionCode = urlParams.get('oobCode');
     // const continueUrl = urlParams.get('continueUrl');
-    const auth = firebase.auth()
     switch (mode) {
       case 'verifyEmail':
         this.handleVerifyEmail(auth, actionCode);

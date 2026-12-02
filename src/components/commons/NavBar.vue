@@ -12,8 +12,10 @@
 </template>
 
 <script>
-import firebase from "firebase/compat/app";
-import userStore from "../../store/userStore";
+import { pushWithProps } from '../../router/index'
+import { signOut } from 'firebase/auth'
+import { auth } from '../../config/db'
+import { useUserStore } from "../../store/userStore";
 export default {
   props:['pseudo', 'from', 'mode'],
   data() {
@@ -22,16 +24,14 @@ export default {
   },
   methods: {
     logout() {
-       firebase
-        .auth()
-        .signOut()
+       signOut(auth)
         .then(() => {
-          userStore.dispatch("fetchUser", null);
+          useUserStore().fetchUser(null);
           this.$router.push({ name: this.from === 'BackOfficeSelector' ?  "loginAdministration" :  "loginAdherent"})
         });
     },
     editProfile(){
-      this.$router.push({ name: "editProfile", params: {from: this.from } } )
+      pushWithProps("editProfile", {from: this.from })
     },
     back() {
       this.$router.push({ name: this.from ? this.from : 'espaceAdherent' })

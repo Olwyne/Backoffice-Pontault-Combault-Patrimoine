@@ -1,5 +1,5 @@
 <template>
-    <div class="formChangeLocation form-group">
+    <div class="formChangeLocation mb-3">
         <div @click="setActivePageBackoffice('ListeBackoffice')" class="backIcon" style="cursor: pointer;"><img src="../../../img/back-blue.svg" /> Retour </div>
         <h1>Mofication d'un lieu</h1>
         <form id="addLocation" novalidate="true">
@@ -11,31 +11,31 @@
                 </ul>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="nameLocation">Nom du lieu</label>
                 <input id="nameLocation" v-model="nameLocation" type="text" name="nameLocation" class="form-control">
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="addressLocation">Adresse du lieu</label>
                 <input id="addressLocation" v-model="addressLocation" type="addressLocation" name="addressLocation" class="form-control">
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="categories">Catégorie du lieu</label>
-                <select id="categoryLocation" v-model="categoryLocation" name="categoryLocation" class="form-control">
+                <select id="categoryLocation" v-model="categoryLocation" name="categoryLocation" class="form-select">
                     <option v-for="category in categories" v-bind:key="category" v-bind:value="category">
                         {{category}}
                     </option>
                 </select>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="addressLocation">Description</label>
                 <RichEditorText :description="description"></RichEditorText>
             </div>
 
-            <div class="form-group row">
+            <div class="mb-3 row">
                 <div class="col">
                     <label for="latitudeLocation">Latitude</label>
                     <div class="alert alert-blue" role="alert">Veillez à respecter ce format : 48.8006127</div>
@@ -47,7 +47,7 @@
                     <input type="text" v-model="longitudeLocation" id="longitudeLocation" name="longitudeLocation" class="form-control">
                 </div>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="photos">Photo</label>
                 <div class="alert alert-blue" role="alert">Veillez à ce que la taille des photos soit adaptée au web pour qu'elles se chargent rapidement lors de la consultation de l'application. La photo doit avoir au maximum une résolution de 1920px * 1080px et ne doit pas excéder 1MB. Vous pouvez utiliser des sites comme <a href="https://www.iloveimg.com/fr/compresser-image">iloveimg.com</a> qui permettent d'optimiser les images pour le web.</div>
                 <input type="file" id="photos" name="photos" accept="image/png, image/jpeg" @change="processFile($event)">
@@ -55,7 +55,7 @@
                     <img id="imgp"  src="" />
                 </div>
             </div>
-            <div @click="checkForm" class="btn btn-primary form-group">Modifier le lieu</div>
+            <div @click="checkForm" class="btn btn-primary mb-3">Modifier le lieu</div>
             <div class="progress">
                 <progress id="uploader" value="0" max="100">0%</progress>
             </div>
@@ -64,9 +64,11 @@
 </template>
 
 <script>
-import { db,storageRef,storage, firebase } from '../../../config/db'
+import { get, query, ref, orderByKey, update, remove } from 'firebase/database'
+import { db } from '../../../config/db'
 import RichEditorText from './RichEditorText'
-import {mapActions, mapGetters} from 'vuex'
+import { mapActions, mapState } from 'pinia'
+import { useStore } from '../../../store/store'
 
 
 export default {
@@ -103,7 +105,7 @@ export default {
       this.id=this.location.id
     },
     methods:{
-        ... mapActions([
+        ...mapActions(useStore, [
             'setActivePageBackoffice',
         ]),
         processFile(event) {
@@ -146,8 +148,7 @@ export default {
         },  
         readCategory(){
             let self=this
-            var query =  db.ref('app/categories/').orderByKey();
-            query.once("value").then(function(snapshot) {
+            get(query(ref(db, 'app/categories/'), orderByKey())).then(function(snapshot) {
                 snapshot.forEach(function(childSnapshot) {
                     self.categories.push(childSnapshot.val());
                 });
@@ -193,15 +194,15 @@ export default {
                         };
                         var updates = {};
                         updates[self.nameLocation] = postData;
-                        db.ref('app/locations').update(updates);
+                        update(ref(db, 'app/locations'), updates);
                         var data={
                             locations : date
                         }
-                        db.ref('app/lastUpdates').update(data);
+                        update(ref(db, 'app/lastUpdates'), data);
                         self.setActivePageBackoffice('ListeBackoffice')
                     }
                     else{
-                        db.ref('app/locations/'+this.location.name).remove().then(() => {
+                        remove(ref(db, 'app/locations/'+this.location.name)).then(() => {
                             let date=new Date().toLocaleString()
                             var postData = {
                                 name: self.nameLocation,
@@ -218,11 +219,11 @@ export default {
                             };
                             var updates = {};
                             updates[self.nameLocation] = postData;
-                            db.ref('app/locations').update(updates);
+                            update(ref(db, 'app/locations'), updates);
                             var data={
                                 locations : date
                             }
-                            db.ref('app/lastUpdates').update(data);
+                            update(ref(db, 'app/lastUpdates'), data);
                             self.setActivePageBackoffice('ListeBackoffice')
                         });
                     }
@@ -246,15 +247,15 @@ export default {
                         };
                         let updates = {};
                         updates[self.nameLocation] = postData;
-                        db.ref('app/locations').update(updates);
+                        update(ref(db, 'app/locations'), updates);
                         let data={
                             locations : date
                         }
-                        db.ref('app/lastUpdates').update(data);
+                        update(ref(db, 'app/lastUpdates'), data);
                         self.setActivePageBackoffice('ListeBackoffice')
                     }
                     else{
-                        db.ref('app/locations/'+this.location.name).remove().then(() => {
+                        remove(ref(db, 'app/locations/'+this.location.name)).then(() => {
                             let date=new Date().toLocaleString()
                             var postData = {
                                 name: self.nameLocation,
@@ -271,11 +272,11 @@ export default {
                             };
                             var updates = {};
                             updates[self.nameLocation] = postData;
-                            db.ref('app/locations').update(updates);
+                            update(ref(db, 'app/locations'), updates);
                             var data={
                                 locations : date
                             }
-                            db.ref('app/lastUpdates').update(data);
+                            update(ref(db, 'app/lastUpdates'), data);
                             self.setActivePageBackoffice('ListeBackoffice')
                         })
                     }    
@@ -285,7 +286,7 @@ export default {
         }
     },
     computed:{
-            ... mapGetters([
+            ...mapState(useStore, [
                 'getBackofficeLocation',
             ]),
         },

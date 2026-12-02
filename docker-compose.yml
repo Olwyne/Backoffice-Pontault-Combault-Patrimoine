@@ -26,9 +26,10 @@ services:
     working_dir: /app
     volumes:
       - ./:/app
+      - /app/node_modules # binaires natifs Linux (Vite), séparés de ceux de la machine hôte
     environment:
-      - VUE_APP_USE_EMULATORS=true
-    command: sh -c "npm ci --no-audit --no-fund && npx vue-cli-service serve --port 8180"
+      - VITE_USE_EMULATORS=true
+    command: sh -c "npm ci --no-audit --no-fund && npm run serve -- --host 0.0.0.0 --port 8180"
     ports:
       - "8180:8180"
     depends_on:
@@ -39,9 +40,10 @@ services:
     working_dir: /app
     volumes:
       - ../Pontault-Combault-Patrimoine:/app
+      - /app/node_modules
     environment:
-      - VUE_APP_USE_EMULATORS=true
-    command: sh -c "npm ci --no-audit --no-fund && npx vue-cli-service serve --port 8181"
+      - VITE_USE_EMULATORS=true
+    command: sh -c "npm ci --no-audit --no-fund && npm run serve -- --host 0.0.0.0 --port 8181"
     ports:
       - "8181:8181"
     depends_on:

@@ -11,56 +11,58 @@
                 </ul>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="nameQuestion">Intitulé de la question</label>
                 <input id="nameQuestion" v-model="nameQuestion" type="text" name="nameQuestion" class="form-control">
             </div>
 
-             <div class="form-group">
+             <div class="mb-3">
                 <label for="locations">Lieu</label>
-                <select id="locationQuestion" v-model="locationQuestion" name="locationQuestion" class="form-control">
+                <select id="locationQuestion" v-model="locationQuestion" name="locationQuestion" class="form-select">
                     <option v-for="location in locations" v-bind:key="location" v-bind:value="location">
                         {{location}}
                     </option>
                 </select>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="goodAnswer">Bonne réponse</label>
                 <input id="goodAnswer" v-model="goodAnswer" type="goodAnswer" name="goodAnswer" class="form-control">
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="wrongAnswer1">Fausse réponse</label>
                 <input id="wrongAnswer1" v-model="wrongAnswer1" type="wrongAnswer1" name="wrongAnswer1" class="form-control">
             </div>
 
-             <div class="form-group">
+             <div class="mb-3">
                 <label for="wrongAnswer2">Fausse réponse</label>
                 <input id="wrongAnswer2" v-model="wrongAnswer2" type="wrongAnswer2" name="wrongAnswer2" class="form-control">
             </div>
 
-             <div class="form-group">
+             <div class="mb-3">
                 <label for="wrongAnswer3">Fausse réponse</label>
                 <input id="wrongAnswer3" v-model="wrongAnswer3" type="wrongAnswer3" name="wrongAnswer3" class="form-control">
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="justification">Justification</label>
                 <RichEditorText :description="description"></RichEditorText>
             </div>
 
-             <div class="form-group">
-                <div @click="checkForm" class="form-group btn btn-primary ">Modifier la question</div>
+             <div class="mb-3">
+                <div @click="checkForm" class="mb-3 btn btn-primary ">Modifier la question</div>
             </div>
         </form>
     </div>
 </template>
 
 <script>
-import { db,storageRef,storage, firebase } from '../../../config/db'
+import { get, query, ref, orderByKey, update, remove } from 'firebase/database'
+import { db } from '../../../config/db'
 import RichEditorText from './RichEditorText'
-import {mapActions, mapGetters} from 'vuex'
+import { mapActions, mapState } from 'pinia'
+import { useStore } from '../../../store/store'
 
 
 export default {
@@ -96,12 +98,12 @@ export default {
       this.id=this.question.id
     },
     computed:{
-            ... mapGetters([
+            ...mapState(useStore, [
                 'getBackofficeQuestion',
             ]),
         },
     methods:{
-      ... mapActions([
+      ...mapActions(useStore, [
                 'setActivePageBackoffice',
         ]),
       processFile(event) {
@@ -110,8 +112,7 @@ export default {
       },
       readLocation(){
         let self=this
-        var query =  db.ref('app/locations/').orderByKey();
-        query.once("value")
+        get(query(ref(db, 'app/locations/'), orderByKey()))
         .then(function(snapshot) {
             snapshot.forEach(function(childSnapshot) {
                 self.locations.push(childSnapshot.key);
@@ -160,15 +161,15 @@ export default {
                 };
                 var updates = {};
                 updates[self.nameQuestion] = postData;
-                db.ref('app/questions').update(updates);
+                update(ref(db, 'app/questions'), updates);
                 var data={
                             questions : date
                         }
-                    db.ref('app/lastUpdates').update(data);
+                    update(ref(db, 'app/lastUpdates'), data);
                 self.setActivePageBackoffice('ListeBackoffice')
             }
             else{
-                db.ref('app/questions/'+this.question.name).remove().then(() => {
+                remove(ref(db, 'app/questions/'+this.question.name)).then(() => {
                     const self = this
                     let date=new Date().toLocaleString()
                     var postData = {
@@ -184,11 +185,11 @@ export default {
                     }; 
                     var updates = {};
                     updates[self.nameQuestion] = postData;
-                    db.ref('app/questions').update(updates);
+                    update(ref(db, 'app/questions'), updates);
                     var data={
                             questions : date
                         }
-                    db.ref('app/lastUpdates').update(data);
+                    update(ref(db, 'app/lastUpdates'), data);
                     self.setActivePageBackoffice('ListeBackoffice')
 
                 })

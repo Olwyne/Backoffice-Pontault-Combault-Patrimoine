@@ -11,7 +11,7 @@
 </template>
 
 <script>
-import { LMarker, LPopup, LIcon } from "vue2-leaflet";
+import { LMarker, LPopup, LIcon } from "@vue-leaflet/vue-leaflet";
 export default {
   name: "MarkerPopup",
   components: {

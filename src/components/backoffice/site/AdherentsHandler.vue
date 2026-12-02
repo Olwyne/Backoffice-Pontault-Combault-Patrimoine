@@ -20,6 +20,7 @@
 </template>
 
 <script>
+import { get, ref } from 'firebase/database'
 import { db } from '../../../config/db'
 import AdherentContainer from './AdherentContainer'
 export default {
@@ -34,7 +35,7 @@ export default {
   methods: {
   },
   created() {
-    db.ref('site/users').once('value').then((snapshot) => {
+    get(ref(db, 'site/users')).then((snapshot) => {
       let adherents = snapshot.val()
       delete adherents['zVbbZ96fqYauhxLUDjsEhdqEhSM2']; 
       this.adherents = adherents

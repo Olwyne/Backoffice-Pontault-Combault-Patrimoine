@@ -15,6 +15,7 @@
 </template>
 
 <script>
+import { get, ref } from 'firebase/database'
 import { db } from '../../config/db'
 import Header from '../../components/site/commons/Header'
 import ReviewContainer from '../../components/site/review/ReviewContainer'
@@ -33,7 +34,7 @@ export default {
   methods: {
   },
   created(){
-     db.ref('site/contents/reviews').once('value').then((snapshot) => {
+     get(ref(db, 'site/contents/reviews')).then((snapshot) => {
       const datas = {
         ...snapshot.val()
       }
