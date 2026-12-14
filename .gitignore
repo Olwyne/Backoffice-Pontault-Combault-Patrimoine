@@ -23,3 +23,9 @@ yarn-error.log*
 # Firebase emulators (local data, may contain test accounts)
 emulator-data/
 *-debug.log
+
+# Sauvegardes et fichiers récupérés : données réelles (fiches adhérents), jamais commitées
+backup-*.json.gz
+*.json.gz
+/fichiers-storage/
+/app.json
