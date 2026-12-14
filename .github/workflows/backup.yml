@@ -48,7 +48,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends lftp > /dev/null
           f=$(ls backup-*.json.gz)
           # shortcut: clé d'hôte acceptée à la première connexion, épingler l'empreinte OVH si on durcit.
-          lftp -e "set sftp:auto-confirm yes; set cmd:fail-exit yes; mkdir -p backups; put -O backups $f; bye" \
+          # Le dossier existe après le premier passage : l'échec de mkdir est normal, celui de put ne l'est pas.
+          lftp -e "set sftp:auto-confirm yes; mkdir backups; bye" \
+            -u "$SFTP_USER,$SFTP_PASSWORD" "sftp://$SFTP_HOST" || true
+          lftp -e "set sftp:auto-confirm yes; set cmd:fail-exit yes; put -O backups $f; bye" \
             -u "$SFTP_USER,$SFTP_PASSWORD" "sftp://$SFTP_HOST"
           # Rotation : on ne garde que les $KEEP plus récentes (les noms datés se trient par date).
           lftp -e "set sftp:auto-confirm yes; cls -1 backups/backup-*.json.gz; bye" \
