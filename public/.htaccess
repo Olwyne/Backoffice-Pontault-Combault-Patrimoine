@@ -1,0 +1,7 @@
+# Le site utilise vue-router en mode « history » : toute adresse qui n'est pas un fichier revient sur index.html.
+RewriteEngine On
+RewriteBase /
+RewriteRule ^index\.html$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]

@@ -28,21 +28,23 @@ jobs:
           name: dist
           path: dist
 
-      # À COMPLÉTER le jour où l'hébergeur est choisi. Exemples :
-      #
-      # Firebase Hosting (le projet Firebase existe déjà) : ajouter une section
-      # "hosting": { "public": "dist", "rewrites": [{ "source": "**", "destination": "/index.html" }] }
-      # dans firebase.json, créer le secret FIREBASE_SERVICE_ACCOUNT, puis :
-      #   - uses: FirebaseExtended/action-hosting-deploy@v0
-      #     with:
-      #       repoToken: ${{ secrets.GITHUB_TOKEN }}
-      #       firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-      #       projectId: patrimoine-pontault-combault
-      #       channelId: live
-      #
-      # Serveur perso (SSH/rsync) : secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_KEY, puis
-      #   rsync -az --delete dist/ "$DEPLOY_USER@$DEPLOY_HOST:/var/www/<site>/"
-      - name: Cible de déploiement non configurée
+      # Secrets : SFTP_HOST, SFTP_USER, SFTP_PASSWORD.
+      # Variable : SFTP_REMOTE_DIR, dossier racine du (sous-)domaine chez OVH (ex. www).
+      - name: Publier par SFTP
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
         run: |
-          echo "::warning::Aucun hébergeur configuré : dist/ est disponible en artefact de ce run."
-          ls -la dist
+          for v in SFTP_HOST SFTP_USER SFTP_PASSWORD SFTP_REMOTE_DIR; do
+            [ -n "${!v}" ] || { echo "::error::$v n'est pas configuré"; exit 1; }
+          done
+          sudo apt-get install -y --no-install-recommends lftp > /dev/null
+          # Les fichiers d'entrée partent en dernier : un visiteur ne reçoit jamais une page qui pointe vers des fichiers pas encore là.
+          # shortcut: pas de --delete (d'anciens fichiers hachés restent sur le serveur), à ajouter si la place manque ;
+          # clé d'hôte acceptée à la première connexion, épingler l'empreinte OVH si on durcit.
+          last="put -O $SFTP_REMOTE_DIR dist/index.html"
+          [ -f dist/service-worker.js ] && last="$last; put -O $SFTP_REMOTE_DIR dist/service-worker.js"
+          lftp -u "$SFTP_USER,$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "set sftp:auto-confirm yes; set cmd:fail-exit yes; \
+            mirror -R --parallel=4 --exclude-glob index.html --exclude-glob service-worker.js dist $SFTP_REMOTE_DIR; $last; bye"

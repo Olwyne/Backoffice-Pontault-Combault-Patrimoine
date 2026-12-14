@@ -85,6 +85,7 @@ npm ci && npm run lint -- --no-fix && npm run build && npm audit --omit=dev --au
 
 ## Déploiement
 
+Hébergement : formule « Perso » d'OVH (pas de SSH, mais le SFTP suffit).
 `.github/workflows/deploy.yml` se lance à la main (onglet Actions, « Deploy »)
 ou en poussant un tag `v*` :
 
@@ -92,12 +93,59 @@ ou en poussant un tag `v*` :
 git tag v1.0.0 && git push origin v1.0.0
 ```
 
-Il relance toute la CI puis récupère `dist/` dans un job rattaché à
-l'environnement GitHub `production` (relecteurs obligatoires configurables dans
-Settings > Environments).
+Il relance toute la CI, puis envoie `dist/` par SFTP (`index.html` en dernier).
+Rien n'est supprimé sur le serveur : les anciens fichiers hachés restent.
 
-**L'hébergeur n'est pas encore choisi** : le job s'arrête sur un avertissement
-et `dist/` reste téléchargeable dans l'artefact du run. Pour brancher la
-publication, décommenter dans `deploy.yml` l'exemple qui correspond
-(Firebase Hosting ou rsync par SSH) et ajouter les secrets qu'il demande
-dans Settings > Secrets and variables > Actions.
+À créer dans Settings > Secrets and variables > Actions :
+
+| Nom | Type | Valeur |
+|---|---|---|
+| `SFTP_HOST` | secret | serveur SFTP de l'hébergement (espace client OVH) |
+| `SFTP_USER` | secret | identifiant FTP |
+| `SFTP_PASSWORD` | secret | son mot de passe |
+| `SFTP_REMOTE_DIR` | variable | dossier racine du domaine, par exemple `www` |
+
+Côté OVH : activer le SFTP sur l'utilisateur FTP (« FTP et SFTP »). Le site
+tourne en mode `history` de vue-router : `public/.htaccess` renvoie les adresses
+internes vers `index.html`. L'application (dépôt `Pontault-Combault-Patrimoine`)
+va à la racine de son propre sous-domaine, avec ses propres secrets.
+
+Des relecteurs obligatoires se règlent dans Settings > Environments > `production`.
+
+## Sauvegarde
+
+`.github/workflows/backup.yml` exporte la Realtime Database chaque dimanche
+(03:00 UTC, ou à la main) dans `~/backups/backup-AAAA-MM-JJ.json.gz` de
+l'hébergement, hors du dossier public `www/`. Les 12 dernières sont gardées.
+Les fiches adhérents y figurent : ne jamais mettre ces fichiers en ligne.
+
+Secrets : les trois `SFTP_*` ci-dessus, plus `FIREBASE_SERVICE_ACCOUNT` (JSON
+d'un compte de service, console Firebase > Paramètres > Comptes de service).
+Sans ce dernier, l'export est partiel (`app` et `site/contents` seulement) et
+le job le signale par un avertissement.
+
+Export à la main, sans passer par GitHub :
+
+```bash
+bash scripts/backup.sh sauvegarde.json.gz
+```
+
+Restauration d'une partie de la base (écrase tout le contenu du chemin visé) :
+
+```bash
+gunzip -c sauvegarde.json.gz | jq .app > app.json
+firebase database:set /app app.json --project patrimoine-pontault-combault --instance patrimoine-pontault-combault
+```
+
+### Fichiers Firebase Storage
+
+Les fichiers envoyés depuis le backoffice sont dans un bucket Firebase que
+Google a bloqué sur le forfait gratuit (HTTP 402). Une fois le projet passé
+temporairement en Blaze, les récupérer en gardant l'arborescence :
+
+```bash
+node scripts/fetch-storage.mjs ./fichiers-storage            # parties publiques de la base
+node scripts/fetch-storage.mjs ./fichiers-storage sauvegarde.json.gz   # d'après une sauvegarde complète
+```
+
+`--list` affiche les fichiers trouvés sans rien télécharger.
